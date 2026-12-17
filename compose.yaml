@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    environment:
+      BAHAM_APP_PORT: ${BAHAM_APP_PORT:-18000}
+      BAHAM_VITE_PORT: ${BAHAM_VITE_PORT:-15173}
+    ports:
+      - "127.0.0.1:${BAHAM_APP_PORT:-18000}:8000"
+    volumes: &dev-volumes
+      - .:/app
+      - dev-storage:/app/storage
+      - dev-state:/var/lib/baham
+      - dev-vendor:/app/vendor
+      - dev-node-modules:/app/node_modules
+      - dev-bootstrap-cache:/app/bootstrap/cache
+  vite:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: ["vite"]
+    environment:
+      BAHAM_APP_PORT: ${BAHAM_APP_PORT:-18000}
+      BAHAM_VITE_PORT: ${BAHAM_VITE_PORT:-15173}
+    ports:
+      - "127.0.0.1:${BAHAM_VITE_PORT:-15173}:${BAHAM_VITE_PORT:-15173}"
+    volumes: *dev-volumes
+  mailpit:
+    image: axllent/mailpit:v1.35.0
+    ports:
+      - "127.0.0.1:${BAHAM_MAIL_PORT:-18025}:8025"
+volumes:
+  dev-storage:
+  dev-state:
+  dev-vendor:
+  dev-node-modules:
+  dev-bootstrap-cache:

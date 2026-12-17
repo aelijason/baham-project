@@ -1,0 +1,13 @@
+# Owner guide: reviewing developer work
+
+1. On the private GitHub repository, open **Pull requests** and choose the developer's request. Read its description, changed files, and checks; ask the developer or a trusted reviewer about anything unclear.
+2. To test without touching your existing Baham folder, clone the private repository into a new empty directory. Copy the task branch name from the pull request and check it out there. With GitHub CLI, `gh pr checkout NUMBER` is an alternative after authenticating and entering that separate clone. Do not check out an untrusted branch into your existing working folder.
+3. In that clone, use the setup in `DEVELOPER_ONBOARDING.md` with a unique `COMPOSE_PROJECT_NAME` and unused application, Vite and mail ports, for example `baham-review-42`, `18001`, `15174`, and `18026`. Never use a real .env, database, app key, uploads, or a Compose project name belonging to another checkout. Two isolated local copies and focused tests have been checked; GitHub setup remains open as recorded in `PROGRESS.md`.
+4. Test the feature with synthetic data. On GitHub, request changes if needed; the developer's next push updates the same request. When checks pass and a trusted reviewer approves, merge using the pull request. Do not merge if a failing check or privacy concern is unresolved.
+5. Afterward, update a clean local main checkout with `git switch main` and `git pull --ff-only origin main`. If the checkout contains uncommitted work, preserve it and seek help instead of forcing the switch or reset. Do not update the owner's current uncommitted project this way until the initial repository handover has been completed safely.
+
+Stop a review with `docker compose stop` from that review directory using the same `COMPOSE_PROJECT_NAME`. This preserves its data. Do not remove volumes or run broad cleanup commands. Staging is a separate future decision, not part of local review.
+
+## Repository setup
+
+Create the repository under the owner's own account or organization and confirm it is **private** before any push. Invite each developer separately, use two-factor authentication, and remove their repository access when work ends. Removing access does not erase copies already downloaded. Require pull requests, reviews and passing checks with branch protection when supported by the actual GitHub plan; if unavailable, use a team agreement and limit who may merge. Repository plan, access, protection, and CI must be checked on GitHub; none are confirmed by this local setup. Do not share production credentials or grant administrator access by default.

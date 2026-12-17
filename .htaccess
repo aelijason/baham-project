@@ -1,0 +1,3 @@
+# This directory contains private application files. Serve public/ via Artisan
+# or a virtual host whose document root is public/, never this directory.
+Require all denied

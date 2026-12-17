@@ -1,0 +1,13 @@
+# Private server review setup
+
+This setup is for reviewing the public Baham site on a server. Registration, login, real identity submission, payments and the synthetic previews remain closed. It is not a launch or a real-user beta.
+
+1. Choose an isolated, access-controlled staging site and a new empty database. Confirm PHP 8.3 or newer, Composer and required Laravel PHP extensions, HTTPS, and that the web server document root can point to this project's `public` directory. Do not use the repository root as the document root.
+2. Upload source and `composer.lock`, excluding `.env`, local SQLite databases, `.tools`, `node_modules`, logs, private uploads, tests' temporary data and local caches. Do not upload the existing local database or copy real personal information. Do not run database seeders: they contain fictional data.
+3. Create the server's `.env` from `.env.hosting.example` and fill in the HTTPS domain and the new staging database settings directly on the server. Never share credentials or the application key. Leave all preview flags false, `APP_ENV=production` and `APP_DEBUG=false`. The log mailer is only a closed-feature placeholder, not real email delivery.
+4. Install dependencies with `composer install --no-dev --optimize-autoloader`. Build assets using `npm ci` and `npm run build` on a suitable build machine, then upload `public/build` from that build. Do not upload `public/hot` or a development server URL. Verify PHP/extension compatibility before installation.
+5. For the new isolated database only, run `php artisan key:generate`, then `php artisan migrate --force`. Generate a unique key once for this server; changing it later can make encrypted data unreadable. Do not run migrations on an existing database without a verified backup and review. Ensure `storage` and `bootstrap/cache` are writable by the PHP process, and all private paths remain outside the document root.
+6. Clear and build Laravel configuration and route caches only after the environment file is correct: `php artisan config:cache`, `php artisan route:cache`, `php artisan view:cache`. Check the public pages over HTTPS, including `/login` and `/register`, which show availability notices. Confirm account submissions and preview routes remain closed. Check logs without exposing secrets.
+7. Keep staging access restricted and protect backups. Verify restore, scheduler/queue, storage permissions, logging, operational security and all real-user workflows before considering live use. Do not put CNICs, real photos, real customer records or payments into this review site.
+
+These instructions do not deploy anything or approve a public launch. Server-specific configuration and compatibility have not been verified.

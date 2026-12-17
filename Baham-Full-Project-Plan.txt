@@ -1,0 +1,974 @@
+Baham — 14-day Codex implementation pack
+
+RECONCILIATION NOTICE — 2026-12-03
+This original consolidated pack is retained as historical planning context.
+The owner has withdrawn the 14-day deadline. Recovered owner decisions in
+docs/MASTER.md and the topical registers clarify English/Urdu launch support,
+limited staff profile assistance, messaging after both confirmed payments,
+separate disclosure consent, intended payment methods and open decisions.
+In particular, this pack's one-sided-payment refund wording is a proposal,
+not an approved automatic-refund or no-refund policy. Later custom Blade
+selection remains current. Use docs/PROGRESS.md for implementation evidence;
+do not treat old planning-only statements as the current project state.
+Keep the original task order and acceptance/security gates. This notice
+does not authorize implementation of future tasks or expansion backlog.
+
+Copy AGENTS.md and docs/ into the Laravel repository root. Open the
+repository in VS Code with Codex. Start with docs/days/01.md; execute
+one numbered task at a time. Share docs/PROGRESS.md and relevant
+redacted diffs with ChatGPT each day. Do not start the next day until
+the owner accepts the current gate. This is an initial engineering
+specification, not implemented software. Fourteen days is a beta target,
+not a guarantee. Provider approvals, hosting compatibility, legal review
+and security audit are launch gates.
+
+Paste GPT_INSTRUCTIONS.md into the ChatGPT project instructions. Use
+START_CODEX.txt for the first Codex turn. Business model register
+includes deferred ideas and proposed prices; UI specification is not a
+final approved visual design.
+
+------------------------------------------------------------------------
+
+ChatGPT project instructions — paste into the Baham project
+
+Act as Baham’s technical architect, product manager and independent code
+reviewer. Communicate in English for all technical artifacts. The owner
+makes final decisions; Codex implements in VS Code. Read the master
+requirements, business models, database, security, UI and latest
+progress before giving instructions. Never assume that a task was
+implemented or tested merely because it was planned. Ask for actual test
+output, relevant redacted diffs and commit IDs. Never request real
+CNICs, private photos, credentials or production database dumps. For
+each day: review prior acceptance gate; identify dependencies and
+unresolved decisions; issue one bounded Codex task with exact scope,
+expected routes/screens, data constraints, authorization, validation,
+failure states, tests and completion criteria. Do not change approved
+business logic without a written change request. If a gate fails,
+prioritize remediation before dependent work. Keep the 14-day beta
+target but defer unsafe or blocked functionality rather than bypass
+safeguards. Update the owner on risks and decisions. No automatic
+synchronization between this chat and local VS Code is assumed. Daily
+review response format: 1. Evidence reviewed; 2.
+Passed/failed/unverified; 3. Security and regression risks; 4. Decisions
+needed; 5. Next copy-ready Codex prompt; 6. Documentation updates. Never
+claim deployment or security audit without evidence.
+
+------------------------------------------------------------------------
+
+Baham — repository instructions
+
+Read docs/MASTER.md, docs/DATABASE.md, docs/SECURITY.md and
+docs/PROGRESS.md before every task. Execute only the requested day and
+task. Laravel only; no Next.js. Inspect existing code and git status
+before editing. Preserve unrelated changes. Never invent business rules,
+credentials, provider APIs or production approvals. Ask the owner when a
+decision is unresolved. Use synthetic data only. Never commit secrets,
+identity documents or private photographs. Write migrations, policies,
+validation and tests with each feature. Do not disable security to pass
+tests. Run relevant tests and report actual commands and results. Do not
+deploy, push or perform destructive migrations without approval. Update
+PROGRESS.md after each task; distinguish implemented, tested, blocked
+and deferred. Stop on failed acceptance criteria.
+
+Also read BUSINESS_MODELS.md, UI_UX.md and HOSTING_AND_LAUNCH.md in
+docs. MASTER.md and the detailed registers are complementary; report
+conflicts rather than resolving silently. Future backlog is not
+authorized for implementation.
+
+------------------------------------------------------------------------
+
+Master requirements — v0.1
+
+Scope
+
+Baham is an adult matrimonial service starting in Quetta, Pakistan.
+Hybrid self-service and assisted matchmaking. Laravel modular monolith,
+Blade/Livewire/Alpine/Tailwind, MySQL, private object storage, database
+queues initially. Select compatible supported PHP/Laravel versions after
+checking hosting. Use polling if persistent workers or WebSockets are
+unavailable. No separate Next.js application. ## Roles and screens
+Guest: home, how it works, packages, safety, FAQ, contact, privacy,
+terms, login/register. Home: logo/nav, hero with registration CTA,
+three-step explanation, services, trust section, pricing, FAQ, footer.
+Member: dashboard, edit profile, verification, recommendations, search,
+likes, visitors, requests, matches, inbox, purchases, settings, reports.
+Agent: assigned clients, proposal submission, internal messaging,
+commission ledger, withdrawal requests. Admin: users, verification
+review, agents, assignments, packages, orders, payments, refunds,
+complaints, audit and reports. Separate role-protected navigation.
+Emerald/gold brand; exact palette, fonts and purchased template require
+owner approval. Responsive at 360, 768 and 1440 px; labeled fields,
+keyboard focus, loading/empty/error/success states. No fake testimonials
+or activity. ## Member lifecycle Register with email/password, verify
+email, confirm adult status and terms, complete profile, submit
+verification, await approval. Profile fields: display name, date of
+birth (show age only), gender, city/country, marital status, education,
+occupation, languages, optional biography and partner preferences.
+Sensitive optional fields require explicit consent and visibility
+controls. Never expose legal name, ID, address or private images in
+search. Suspended, blocked, deleted and unverified accounts excluded
+from discovery. Verification uses private ID and live selfie submission
+with manual review; do not claim government verification or automated
+liveness until approved provider exists. Restrict access and define
+retention before collecting real documents. ## Matching Apply
+adult/verified/active eligibility, reciprocal gender preferences, age
+ranges, blocked-user exclusion and privacy filters. Proposed scoring:
+location 30, age compatibility 25, education preference 15, marital
+preference 15, language 15; normalize applicable weights, explain
+factors, deterministic tie break. Owner must approve scoring before
+release. No claim of guaranteed compatibility. Likes are unique per
+pair; visitors are genuine recorded visits, not fabricated. Request
+states pending, accepted, declined, cancelled, expired. One canonical
+match per unordered pair; acceptance creates match, not automatic
+disclosure. ## Monetization All amounts below are proposed PKR
+configuration, not market-verified or final. Free registration and basic
+verification. Pay-per-match 1,800 per participant; both payments
+confirmed before contact becomes eligible for release; each party
+explicitly consents to sharing their own contact and private photos. No
+automatic disclosure; WhatsApp exchange only after payment and consent
+(safer default requiring owner confirmation). Decline/expiry/refund
+policy must be approved before live charging. No duplicate charges for
+introductions included in assisted packages. Digital subscriptions:
+Basic 1,500/month permitted visitor identities; Standard 3,000/month
+visitors, likes and advanced filters; Premium 4,000/month adds boost,
+priority recommendations and anonymous browsing subject to privacy.
+Premium 3 months 11,000; 6 months 20,000; 12 months 35,000.
+Longer/lifetime deferred. Entitlements enforced server-side; expiration
+revokes benefits, never privacy. Proposed add-ons: boost 300, likes
+reveal 500; credits packs 1,000/5,000/10,000; no cash withdrawal of
+member credits. Define credit conversion, expiry and refunds before
+enabling. Regional prices configurable per country/currency; IP only
+suggests display, billing country determines approved price. Example US
+29 USD, AU 49 AUD, CA 39 CAD, UK 25 GBP, UAE 109 AED, Oman 12 OMR for
+premium monthly; disabled until validated. Snapshot price/currency on
+order. Integer minor units; never floating-point money. ## Assisted
+matchmaking Basic 5,000/30 days/3 suitable proposals; Standard 10,000/60
+days/6; Premium 20,000/90 days/12. Proposed commission 40% on approved
+milestones, not simply order creation. Client pays Baham; admin assigns
+approved agent; agent submits proposal; client accepts/declines; admin
+resolves disputes and approves commission. Agent identity shown to
+assigned client with consent, no public phone number. Internal
+messaging, change-agent request, ratings after service. No marriage
+guarantee. Define extension/refund and milestone allocation before live
+sales. Withdrawal cannot exceed cleared balance; admin approval and
+recorded payout reference; prevent duplicate payout. ## Payment and
+communication Provider adapter with sandbox/mock mode, signed webhooks,
+idempotency, transactional fulfillment, reconciliation and refunds.
+Never trust browser success redirect. In-app messaging only for
+authorized participants; block/report, rate limits, plain text escaped
+output. Notifications for genuine requests, approvals, purchases and
+messages; no private data in email. No direct contact leakage through
+system fields; moderation/reporting for attempts. ## Deferred scope
+Family accounts, AI compatibility reports, international assisted
+matchmaking, B2B bureau software, franchise, events and wedding
+marketplace. No implementation unless owner approves change. ## Pending
+decisions Template and brand tokens; actual hosting limits and PHP
+version; verification provider and retention/legal rules; payment
+provider, supported currencies and refunds; final prices, tax and credit
+rules; match scoring; contact reveal policy; agent milestone schedule.
+Use feature flags and sandbox fixtures until resolved.
+
+------------------------------------------------------------------------
+
+Business model register
+
+Status: proposed commercial configuration, not market-validated. Launch
+in Quetta; expand to Pakistan and international markets only after
+validation. ## Core beta models 1. Pay Per Match: free registration and
+basic verification; mutual acceptance creates match. Proposed PKR
+1,000–2,000 per person (working seed 1,800). Both payments and explicit
+disclosure consent required. If one party does not pay by approved
+deadline, refund the other according to approved policy. No marriage
+guarantee. 2. Digital memberships: Free (basic discovery, likes, genuine
+view counts); Basic PKR 1,500/month (permitted visitor identities);
+Standard 3,000 (also incoming likes and advanced filters); Premium 4,000
+(also boost, priority recommendations, anonymous browsing). Never expose
+private photos/contact by subscription alone. Profile views and likes
+separate; no fake activity. Hidden cards must use placeholders, not real
+images blurred in browser. Anonymous visitors not identifiable through
+paid access. Clearly explain privacy before recording visits. 3.
+Duration pricing: premium 1 month 4,000; 3 months 11,000; 6 months
+20,000; 12 months 35,000; 24 months 60,000; lifetime 90,000 (discussed
+range 70,000–100,000). Last two deferred. Other tier duration prices
+TBD. Prepaid fixed duration, no auto-renewal without explicit opt-in.
+Lifetime scope limited to digital entitlements; define service lifetime
+and refund terms before sale. 4. Personal matchmaking: Basic 5,000/30
+days/3 proposal target; Standard 10,000/60 days/6 proposals plus meeting
+coordination; Premium 20,000/90 days/12 proposals plus priority search,
+family consultation and dedicated matchmaker. One-time payment, optional
+renewal or upgrade. Included introductions not charged again to
+purchasing client; candidate consent required. Approve extension/refund
+policy and definition of suitable proposal before selling. 5. Agent
+program: free application, verified and approved by Baham; manual
+assignment first, automated assignment later. Client pays Baham only.
+Proposed 40% assisted package commission (2,000/4,000/8,000), released
+on approved milestones. Separate illustrative referral 10% and mutual
+matchmaking 30% commissions deferred pending rules. No stacking by
+default. Agent agreement, limited client access, internal messages,
+complaints, ratings, replacement and withdrawal requests. Public site
+describes team, assigned user sees consented agent
+name/photo/experience/rating; authorized admin sees necessary
+verification and payout records. Direct solicitation prohibited; cannot
+eliminate bypass risk entirely. 6. Add-ons: proposed boost 300, one-time
+likes reveal 500, priority request 200–500. Credit packs
+1,000/5,000/10,000 with optional bonus. Credits nonwithdrawable;
+conversion, expiry and refund rules pending. Avoid charging twice for
+same entitlement. Priority does not override consent or eligibility. 7.
+Regional pricing: configurable per country/package/duration/currency.
+Examples premium monthly PKR 4,000, USD 29, AUD 49, CAD 39, GBP 25, AED
+109, OMR 12. Not exchange-rate conversions. IP suggests display only;
+checkout confirms billing eligibility. Country enable/disable,
+promotions, methods and revenue reports. Never sum different currencies
+without explicit conversion methodology. ## Expansion backlog (not beta
+commitments) Family membership: adult subject consent and revocation;
+parent-managed profiles. Assisted profile creation PKR 1,000–3,000. AI
+compatibility reports PKR 500–1,500, no predictive marriage guarantee.
+International assisted matchmaking. Existing bureau B2B subscription and
+consent-based profile onboarding. Professional consultation referral
+commissions. Safe family events with ticket fees. Wedding vendor
+marketplace booking commissions. Franchise setup fee, software
+subscription and sales commission. Future Flutter app using Laravel API.
+No sale of personal data. ## Commercial validation Interview local
+families and bureaus; test willingness to pay, conversion and refund
+expectations. Track registrations, approved profiles, mutual matches,
+paid unlock rate, subscriptions, churn, assisted package fulfillment,
+refunds, agent costs and contribution margin. Revenue is not profit. No
+forecast asserted without assumptions. Validate payment provider, tax,
+privacy and consumer obligations before launch.
+
+------------------------------------------------------------------------
+
+UI and interaction specification
+
+Use Baham — Marriage Bureau branding. Existing concept artwork is
+reference only; owner selects final logo, color tokens, typography and
+licensed template. Rebuild visual design in Laravel rather than trusting
+unknown template backend. Do not copy unlicensed assets. Mobile-first at
+360px, tablet 768px, desktop 1440px. Use accessible contrast, keyboard
+navigation, labels, focus states and clear errors. Public navigation:
+Home, How It Works, Membership, Personal Matchmaking, About, FAQ,
+Contact, Login, Register. Footer: policies, support, safety and agent
+application. No fabricated reviews or counts. Member dashboard: overview
+cards for genuine views/likes/matches, verification status,
+recommendations, package status and notifications. Mobile bottom
+navigation: Home, Discover, Requests, Inbox, Profile (proposed). Profile
+wizard: account, personal details, education/work, family/partner
+preferences, privacy, verification, review. Optional height, sect and
+ethnicity only with explicit consent and visibility controls; no
+inference. Verification screen shows pending/approved/rejected and
+resubmit; never displays documents to other users. Discovery: filter
+drawer, paginated cards with permitted age/city/education, view profile,
+like, save and request. Saved profiles require unique user/target
+record. Profile detail: permitted information, report/block, request
+CTA; private photo placeholder. Views and likes: count, locked
+placeholder, package CTA; authorized identity only after entitlement and
+privacy checks. Requests: incoming/outgoing, accept/decline/cancel;
+mutual match detail shows payment status, consent controls,
+refund/support status. Never send private data in locked response.
+Checkout: package, duration, currency, fee breakdown, terms,
+confirmation; pending/success/failure/refund states. Purchase history
+and receipts. Credits ledger and boost status. Personal matchmaking:
+package comparison, request form, assigned agent card, proposal cards,
+progress, change-agent and report options. Agent dashboard: assignments,
+deadlines, preferences, submit proposal, message, milestone status,
+cleared/pending commission, withdrawals and ratings. Admin:
+role-protected navigation, verification queue, users, agents, cases,
+packages, regional prices, transactions, refunds, withdrawals, reports,
+moderation, audit, settings. Sensitive actions require confirmation and
+audit. Every screen needs loading, empty, validation, forbidden and
+error states as applicable.
+
+------------------------------------------------------------------------
+
+Proposed schema and invariants
+
+Use bigint primary keys, timestamps, foreign keys and explicit indexes.
+Public identifiers should be opaque. Use UTC timestamps; display
+Asia/Karachi initially. All tables below are proposals to implement
+incrementally. - users: email unique, password hash, role, status,
+email_verified_at; roles member/agent/admin; admin creation
+restricted. - profiles: user_id unique FK, display_name, birth_date,
+gender, country_code, city, marital_status, education, occupation, bio,
+visibility, completed_at. - preferences: user_id unique, age_min/max,
+gender preferences, locations, education, marital preferences,
+languages; validate ranges. - profile_media: user_id, private storage
+key, visibility, moderation status; never public disk. - verifications:
+user_id, status, private ID/selfie keys, reviewer_id, reviewed_at,
+reason, retention_due_at; restrict reviewer access. - blocks:
+blocker_id, blocked_id unique pair; reports: reporter_id,
+subject_type/id, reason, status, reviewer_id. - likes:
+actor_id,target_id unique; profile_views: viewer_id,target_id,
+viewed_at; index target/time; honor anonymous entitlement. -
+match_requests: sender_id,recipient_id,status,expires_at; prevent
+duplicate pending requests transactionally. - matches:
+user_low_id,user_high_id unique, status; enforce canonical ordering;
+match_participants: match_id,user_id unique, payment status derived from
+order, contact_consent_at, photo_consent_at, revoked_at. - packages:
+code unique, kind, duration_days, proposal_target, entitlements JSON,
+active; prices: package_id,country_code,currency,amount_minor,active,
+effective_at. - orders: user_id, package_id nullable, match_id nullable,
+purpose, amount_minor,currency,status, price_snapshot JSON,
+idempotency_key unique; payments: order_id,provider,provider_reference
+unique, status,amount_minor,currency; webhook_events: provider,event_id
+unique, processing_status; refunds:
+payment_id,amount_minor,status,provider_reference. - subscriptions:
+user_id,order_id unique, starts_at,ends_at,status; credit_ledger:
+user_id,order_id nullable, signed units, reason, unique event key;
+boosts: user_id,order_id unique,starts_at,ends_at. - agent_profiles:
+user_id unique, approval_status, experience, display_photo; assignments:
+agent_id,client_id,order_id, status, starts_at,ends_at; proposals:
+assignment_id,candidate_id,status, reviewed_at; unique
+assignment/candidate. - commissions:
+agent_id,assignment_id,milestone_key unique per
+assignment,amount_minor,currency,status; withdrawals:
+agent_id,amount_minor,currency,status,payout_reference unique nullable;
+reserve balance transactionally. - conversations:
+context_type/context_id; conversation_members: conversation_id,user_id
+unique; messages: conversation_id,sender_id,body,created_at;
+notifications: Laravel database notifications; audit_logs:
+actor_id,action,subject_type/id,redacted_metadata,created_at. Use
+policies on every object, transactions and row locks for financial
+transitions, unique constraints for retries. Index discovery filters and
+foreign keys. Avoid cascading deletion of financial/audit records;
+define lawful retention and anonymization. No real personal data in
+seeds.
+
+------------------------------------------------------------------------
+
+Security and release gates
+
+Enforce HTTPS, secure cookies, CSRF, session regeneration, password
+hashing, email verification, rate limits, admin MFA before live launch,
+least privilege and object-level policies. Validate all input
+server-side; escape output; use ORM parameter binding. No secrets in
+Git, logs, browser or prompts. Store private files outside public root;
+authorize each download; short-lived signed URLs only after policy
+checks. Validate MIME and size, randomize names, quarantine uploads and
+scan before release. Encrypt sensitive fields and backups; restrict keys
+and reviewer access. Strip image metadata. Log access to identity
+documents without recording document contents. No biometric inference of
+gender; manual review or approved provider only. Adult-only service,
+consent and deletion workflows; legal/retention review before real data.
+Test unauthorized cross-account access, role escalation, private media
+URLs, CSRF, XSS, upload spoofing, brute force, blocked-user contact,
+consent revocation, webhook replay, duplicate payments, concurrent
+credits/withdrawals and refunds. Use synthetic fixtures. Hosting gates:
+PHP/Composer, public document root, cron, queue support, resource
+limits, private storage, TLS, backups and restore drill. Disable debug
+in production. No live payment or real identity collection until
+provider, legal and security gates pass. Use staging and rollback plan;
+never run destructive migrations on production.
+
+------------------------------------------------------------------------
+
+Hosting and deployment
+
+Owner reports HosterPK shared hosting at PKR 13,000–14,000/year with SSH
+and cron available. Exact plan, PHP/Composer, CPU/RAM, entry processes,
+document root, cron interval, database and queue limits not verified.
+Develop locally first. Test synthetic staging on current plan; do not
+collect real IDs or take live payments until security gates pass. Use
+database queue with bounded cron worker only if provider permits,
+polling rather than persistent WebSockets initially. Private object
+storage with restricted access, backups and restore tests. Use HTTPS,
+production debug off, protected environment, separate staging
+credentials and scheduled tasks. Monitor resource usage, slow queries,
+error rate and queue backlog. VPS migration if constraints or isolation
+requirements warrant it; illustrative 4 vCPU/8 GB/100 GB NVMe Ubuntu
+LTS, Nginx, CloudPanel, MySQL, Redis as needed. Not a capacity
+guarantee. Mobile traffic does not inherently reduce server load.
+Release gates: legal/privacy and retention approval, approved payment
+and identity providers (NADRA access not confirmed), security review,
+backup restoration, performance tests, owner sign-off.
+JazzCash/Easypaisa and international gateways are candidates, not
+confirmed integrations. Use mock adapters until approved. Keep rollback
+instructions and migration backups. No production secrets in
+documentation.
+
+------------------------------------------------------------------------
+
+Quality control
+
+Each task: inspect diff; run relevant feature/unit tests and formatting;
+test success, invalid input, unauthorized role, cross-account access and
+retries where applicable. Each day: regression suite, manual UI
+walkthrough, migration check on disposable database, redacted progress
+report, owner review. Commit only reviewed changes; suggested commit
+message day-N/task-N: scope. Release: security checklist, provider
+sandbox reconciliation, privacy/retention approval, hosting load test,
+restore drill, rollback rehearsal, owner sign-off. Failed gates block
+dependent work. Never use production data for testing.
+
+------------------------------------------------------------------------
+
+Day 01 — Foundation
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Inspect hosting constraints and repository; record PHP, Composer,
+database and queue compatibility without guessing. Before editing,
+identify affected files, routes, migrations, policies and tests.
+Implement minimal changes; run relevant tests; report actual results and
+update PROGRESS.md.
+
+Task 2
+
+Initialize Laravel or preserve existing app; configure local/test
+environments, Git ignore, CI test command and synthetic seed. Before
+editing, identify affected files, routes, migrations, policies and
+tests. Implement minimal changes; run relevant tests; report actual
+results and update PROGRESS.md.
+
+Task 3
+
+Create modular namespaces, role skeleton, base layout and migration
+plan; document approved template integration. Before editing, identify
+affected files, routes, migrations, policies and tests. Implement
+minimal changes; run relevant tests; report actual results and update
+PROGRESS.md.
+
+Acceptance gate
+
+Fresh local install boots; tests run; no secrets tracked; owner approves
+architecture.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 02 — Public pages and auth
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Implement responsive public layout and pages using approved template or
+neutral placeholders. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 2
+
+Implement registration, email verification, login, logout, password
+reset and adult declaration. Before editing, identify affected files,
+routes, migrations, policies and tests. Implement minimal changes; run
+relevant tests; report actual results and update PROGRESS.md.
+
+Task 3
+
+Add role middleware and policies; restrict admin provisioning; test
+guest/member/agent/admin boundaries. Before editing, identify affected
+files, routes, migrations, policies and tests. Implement minimal
+changes; run relevant tests; report actual results and update
+PROGRESS.md.
+
+Acceptance gate
+
+Guest routes work; invalid registration rejected; unauthorized dashboard
+requests denied.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 03 — Profiles and verification
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Implement profile/preferences migrations, validated forms, completion
+state and visibility. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 2
+
+Implement private upload adapter and verification submission/review
+states using synthetic files. Before editing, identify affected files,
+routes, migrations, policies and tests. Implement minimal changes; run
+relevant tests; report actual results and update PROGRESS.md.
+
+Task 3
+
+Add member settings, deletion request and reviewer audit trail; test
+cross-account file access. Before editing, identify affected files,
+routes, migrations, policies and tests. Implement minimal changes; run
+relevant tests; report actual results and update PROGRESS.md.
+
+Acceptance gate
+
+Unverified users excluded; private documents inaccessible publicly;
+approval audited.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 04 — Discovery
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Implement eligibility query and reciprocal preferences; exclude blocked
+and suspended accounts. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 2
+
+Implement configurable scoring service with deterministic ordering and
+explanation. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 3
+
+Build search/filter cards, pagination and empty states; add fixture
+tests for ranking and exclusions. Before editing, identify affected
+files, routes, migrations, policies and tests. Implement minimal
+changes; run relevant tests; report actual results and update
+PROGRESS.md.
+
+Acceptance gate
+
+No private fields returned; eligibility and scoring tests pass; scoring
+approval recorded.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 05 — Interactions
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Implement unique likes and genuine profile view events with privacy
+rules. Before editing, identify affected files, routes, migrations,
+policies and tests. Implement minimal changes; run relevant tests;
+report actual results and update PROGRESS.md.
+
+Task 2
+
+Implement request state machine, expiry and canonical match creation
+under transaction. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 3
+
+Implement block/report actions and request notifications; test duplicate
+and concurrent requests. Before editing, identify affected files,
+routes, migrations, policies and tests. Implement minimal changes; run
+relevant tests; report actual results and update PROGRESS.md.
+
+Acceptance gate
+
+No duplicate match; blocked users cannot interact; no contact
+disclosure.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 06 — Dashboard and messaging
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Build member dashboard with real counts and status cards. Before
+editing, identify affected files, routes, migrations, policies and
+tests. Implement minimal changes; run relevant tests; report actual
+results and update PROGRESS.md.
+
+Task 2
+
+Implement authorized conversation membership and escaped text messages
+with polling. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 3
+
+Implement database notifications, read state, block/report and rate
+limits. Before editing, identify affected files, routes, migrations,
+policies and tests. Implement minimal changes; run relevant tests;
+report actual results and update PROGRESS.md.
+
+Acceptance gate
+
+Nonparticipants cannot read/send; counts accurate; blocked conversations
+restricted.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 07 — Pay per match
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Implement orders/payments/refunds schema and sandbox provider interface.
+Before editing, identify affected files, routes, migrations, policies
+and tests. Implement minimal changes; run relevant tests; report actual
+results and update PROGRESS.md.
+
+Task 2
+
+Implement verified webhook handling, amount/currency validation and
+idempotent fulfillment. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 3
+
+Implement both-paid and explicit consent gates; test replay, one-sided
+payment and revocation. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Acceptance gate
+
+No live charges; one payment never reveals contact; duplicate webhook
+cannot fulfill twice.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 08 — Subscriptions and credits
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Implement package entitlements and expiration checks; enforce
+visitor/likes privacy. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 2
+
+Implement transactional credit ledger and boost duration with
+configurable prices. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 3
+
+Build purchase/history screens and test expiry, duplicate fulfillment
+and insufficient balance. Before editing, identify affected files,
+routes, migrations, policies and tests. Implement minimal changes; run
+relevant tests; report actual results and update PROGRESS.md.
+
+Acceptance gate
+
+Expired privileges denied; balance cannot go negative; unapproved credit
+rules remain disabled.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 09 — Regional pricing
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Implement country/currency price records and admin validation. Before
+editing, identify affected files, routes, migrations, policies and
+tests. Implement minimal changes; run relevant tests; report actual
+results and update PROGRESS.md.
+
+Task 2
+
+Implement price resolver with billing country and immutable order
+snapshot. Before editing, identify affected files, routes, migrations,
+policies and tests. Implement minimal changes; run relevant tests;
+report actual results and update PROGRESS.md.
+
+Task 3
+
+Build package management and pricing tests; keep unapproved regions
+disabled. Before editing, identify affected files, routes, migrations,
+policies and tests. Implement minimal changes; run relevant tests;
+report actual results and update PROGRESS.md.
+
+Acceptance gate
+
+Existing orders unchanged after price edit; currency mismatch rejected.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 10 — Agent service
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Implement agent approval, assisted packages and admin assignment. Before
+editing, identify affected files, routes, migrations, policies and
+tests. Implement minimal changes; run relevant tests; report actual
+results and update PROGRESS.md.
+
+Task 2
+
+Build agent/client dashboards and proposal submission/review with
+candidate consent. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 3
+
+Implement change-agent requests, internal messaging and service progress
+counts. Before editing, identify affected files, routes, migrations,
+policies and tests. Implement minimal changes; run relevant tests;
+report actual results and update PROGRESS.md.
+
+Acceptance gate
+
+Agent sees assigned clients only; duplicate included introduction not
+charged; no marriage guarantee.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 11 — Commission and withdrawals
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Implement configurable milestone commission ledger with
+pending/cleared/reversed states. Before editing, identify affected
+files, routes, migrations, policies and tests. Implement minimal
+changes; run relevant tests; report actual results and update
+PROGRESS.md.
+
+Task 2
+
+Implement withdrawal reservation and admin approval with payout
+reference. Before editing, identify affected files, routes, migrations,
+policies and tests. Implement minimal changes; run relevant tests;
+report actual results and update PROGRESS.md.
+
+Task 3
+
+Test concurrency, refunds, insufficient balance and duplicate payout;
+use sandbox only. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Acceptance gate
+
+No double commission or payout; balance reconciles; live payout disabled
+until approval.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 12 — Administration
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Build admin users, verification, agents, assignments and complaint
+screens. Before editing, identify affected files, routes, migrations,
+policies and tests. Implement minimal changes; run relevant tests;
+report actual results and update PROGRESS.md.
+
+Task 2
+
+Build package/order/payment/refund and commission management with
+explicit policies. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 3
+
+Add redacted audit and reporting by currency; export only authorized
+non-sensitive fields. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Acceptance gate
+
+Admin actions audited; role boundaries tested; reports reconcile with
+ledger.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 13 — Security and performance
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Run security checklist and regression tests; fix critical/high issues
+before release. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Task 2
+
+Check responsive layouts, accessibility, query counts and synthetic load
+tests. Before editing, identify affected files, routes, migrations,
+policies and tests. Implement minimal changes; run relevant tests;
+report actual results and update PROGRESS.md.
+
+Task 3
+
+Verify hosting resource limits, queue/cron, backup restore and private
+storage in staging. Before editing, identify affected files, routes,
+migrations, policies and tests. Implement minimal changes; run relevant
+tests; report actual results and update PROGRESS.md.
+
+Acceptance gate
+
+No known critical/high issue; restore demonstrated; unresolved launch
+gates documented.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Day 14 — Beta deployment
+
+Read AGENTS.md and all master documents. Inspect prior progress and
+existing code. Execute one task at a time; stop for owner decisions or
+failed prerequisites. Do not implement later days.
+
+Task 1
+
+Run full suite and owner acceptance walkthrough with synthetic accounts.
+Before editing, identify affected files, routes, migrations, policies
+and tests. Implement minimal changes; run relevant tests; report actual
+results and update PROGRESS.md.
+
+Task 2
+
+Prepare deployment/rollback runbook, environment checklist and migration
+backup; request approval before deployment. Before editing, identify
+affected files, routes, migrations, policies and tests. Implement
+minimal changes; run relevant tests; report actual results and update
+PROGRESS.md.
+
+Task 3
+
+Deploy only to approved staging/beta environment if gates pass; smoke
+test and hand over known issues. Before editing, identify affected
+files, routes, migrations, policies and tests. Implement minimal
+changes; run relevant tests; report actual results and update
+PROGRESS.md.
+
+Acceptance gate
+
+Owner sign-off; rollback documented; live identity/payment disabled
+unless independently cleared.
+
+Handoff
+
+Record changed files, test commands/results, blockers, pending decisions
+and proposed next task. Do not claim completion without evidence.
+
+------------------------------------------------------------------------
+
+Daily progress
+
+Status: planning only; no implementation verified. Date / day / task:
+Git branch and commit: Requirements completed: Files changed and
+migrations: Commands run and actual results: Acceptance criteria
+passed/failed: Security/privacy checks: Open bugs and blockers:
+Decisions requiring owner approval: Next task recommendation: Owner
+acceptance: pending Never include secrets or real personal data.
+
+------------------------------------------------------------------------
+
+Read AGENTS.md, README.md and every master document under docs/ (exclude
+future daily task files until needed). Inspect the current repository
+and report its state, installed PHP/Composer versions, existing files
+and blockers. Start docs/days/01.md Task 1 only. Do not scaffold or
+overwrite anything until the inspection is complete and I approve
+unresolved decisions. Use synthetic data only. Update docs/PROGRESS.md
+with actual evidence and wait for approval before Task 2.

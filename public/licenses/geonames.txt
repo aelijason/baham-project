@@ -1,0 +1,9 @@
+City suggestions: GeoNames, https://www.geonames.org/
+Source: https://download.geonames.org/export/dump/
+Datasets: cities15000.zip and admin1CodesASCII.txt, downloaded 2026-12-05.
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Changes: selected city names, grouped by country and normalized region names;
+removed coordinates, populations, identifiers and other unused columns.
+Suggestions are incomplete and may contain outdated names. Manual entry remains
+available. This geographic reference data contains no Baham member information.
