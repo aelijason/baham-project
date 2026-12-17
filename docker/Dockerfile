@@ -3,8 +3,8 @@ FROM node:24-bookworm-slim AS node
 FROM php:8.4-cli-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git unzip libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev libonig-dev libsqlite3-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    git unzip libpng-dev libjpeg62-turbo-dev libfreetype6-dev libwebp-dev libzip-dev libonig-dev libsqlite3-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j2 gd mbstring pdo_mysql pdo_sqlite zip \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
