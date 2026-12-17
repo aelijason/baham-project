@@ -196,16 +196,16 @@ class ProfileSearchIndexTest extends TestCase
         $details->save();
         app(ProfileSearchIndex::class)->refresh($user);
         $row = DB::table('profile_search_index')->where('user_id', $user->id)->first();
-        $results = $search->search($viewer, ['country' => 'PK', 'gender' => 'female', 'age_max' => 150]);
+        $results = $search->search($viewer, ['country' => 'PK', 'gender' => 'female', 'age_max' => 80]);
         $this->assertSame(1, $results->total());
         $this->assertSame($search->publicId($user), $results->items()[0]['name']);
         $this->assertSame(1, $search->search($viewer, ['profile_id' => $search->publicId($user)])->total());
         DB::table('profile_search_index')->where('user_id', $user->id)->update(['age_as_of' => '2000-01-01']);
         $this->assertSame(1, $search->search($viewer, [])->total());
         $this->assertDatabaseHas('profile_search_index', ['user_id' => $user->id, 'age_as_of' => now('Asia/Karachi')->toDateString()]);
-        $this->actingAs($viewer)->get(route('discovery.search', ['country' => 'PK']))
-            ->assertOk()->assertSee($search->publicId($user))->assertHeader('Cache-Control', 'no-store, private');
-        $this->get(route('discovery.search.profile', $search->publicId($user)))->assertOk()->assertSee($search->publicId($user));
+        $this->actingAs($viewer)->get(route('discovery.search', ['country' => 'PK', 'gender' => 'female']))
+            ->assertOk()->assertSee(route('discovery.search.profile', $search->publicId($user)), false)->assertHeader('Cache-Control', 'no-store, private');
+        $this->get(route('discovery.search.profile', $search->publicId($user)))->assertOk()->assertSee(__('search_profiles.private_member_label'));
         $this->post(route('discovery.search.save', $search->publicId($user)))->assertRedirect();
         $this->post(route('discovery.search.save', $search->publicId($user)))->assertRedirect();
         $this->assertDatabaseCount('member_saved_profiles', 1);

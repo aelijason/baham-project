@@ -25,7 +25,7 @@ class SyntheticPreviewNavigationTest extends TestCase
         $this->get(route('member.home'))->assertOk()->assertSee('data-member-nav-item="search_profiles" href="'.route('discovery.search').'"', false);
         $this->get(route('discovery.search'))->assertOk()->assertDontSee('Only eligible members who have chosen to be discoverable appear in search.')
             ->assertSee('Your profile is not yet discoverable')
-            ->assertSee('Your own profile is not included.')
+            ->assertSee('Select bride or groom')
             ->assertSee('href="'.route('profile.edit').'#profile-section-', false);
     }
 
