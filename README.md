@@ -11,3 +11,5 @@ The original 14-day pack now serves as an ordered task plan. The owner withdrew 
 Recovered previous-chat owner decisions are recorded in [MASTER.md](docs/MASTER.md), with topical details in the business, UI, security, database and hosting registers. Historical planning-only statements and suggestions in the supplied transcript are not current implementation evidence or final business approval.
 
 Paste GPT_INSTRUCTIONS.md into the ChatGPT project instructions. Use START_CODEX.txt for the first Codex turn. Business model register includes deferred ideas and proposed prices; UI specification is not a final approved visual design.
+
+testing karar branch
