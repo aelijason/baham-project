@@ -1,5 +1,7 @@
 # Baham CSS architecture
 
+2026-12-20: `.member-membership` styles the read-only membership overview, native expandable plan cards and comparison table. The grid uses four columns on wide screens, two below 1000px and one below 600px; the comparison table scrolls inside its panel. Existing shared card, tab and button components remain authoritative.
+
 ## Entry points and build
 
 - `resources/css/app.css` is the single application stylesheet and Vite entry. It imports the local Inter, Playfair Display, Noto Nastaliq Urdu and Noto Sans Arabic variable fonts, Tailwind CSS v4, and `intl-tel-input/styles`.

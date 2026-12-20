@@ -25,6 +25,7 @@ use App\Modules\Identity\Http\Controllers\MemberSecurityController;
 use App\Modules\Identity\Http\Controllers\MemberSettingsController;
 use App\Modules\Identity\Http\Controllers\SyntheticAdminOverviewController;
 use App\Modules\Identity\Http\Controllers\WorkspaceController;
+use App\Modules\Membership\MembershipController;
 use App\Modules\Notifications\NotificationController;
 use App\Modules\Payments\SyntheticAdminReportingController;
 use App\Modules\Payments\SyntheticBankPreviewController;
@@ -62,11 +63,13 @@ require __DIR__.'/identity.php';
 
 Route::get('/member', WorkspaceController::class)->middleware(['role:member', 'verified'])->name('member.home');
 Route::middleware(['identity.account', 'role:member', 'verified'])->group(function (): void {
-    Route::get('/member/notifications', [NotificationController::class, 'index'])->middleware('throttle:60,1')->name('member.notifications');
-    Route::get('/member/notifications/feed', [NotificationController::class, 'feed'])->middleware('throttle:30,1')->name('member.notifications.feed');
-    Route::get('/member/notifications/{id}', [NotificationController::class, 'show'])->whereUuid('id')->middleware('throttle:60,1')->name('member.notifications.show');
-    Route::patch('/member/notifications/{id}', [NotificationController::class, 'update'])->whereUuid('id')->middleware('throttle:30,1')->name('member.notifications.update');
-    Route::post('/member/notifications/bulk', [NotificationController::class, 'bulk'])->middleware('throttle:10,1')->name('member.notifications.bulk');
+    Route::get('/member/membership', MembershipController::class)->name('member.membership');
+    Route::get('/member/upcoming/my-membership', [MembershipController::class, 'legacy'])->name('member.upcoming.my_membership');
+    Route::get('/member/notifications', [NotificationController::class, 'index'])->middleware('throttle:60,1,notifications-index:')->name('member.notifications');
+    Route::get('/member/notifications/feed', [NotificationController::class, 'feed'])->middleware('throttle:30,1,notifications-feed:')->name('member.notifications.feed');
+    Route::get('/member/notifications/{id}', [NotificationController::class, 'show'])->whereUuid('id')->middleware('throttle:60,1,notifications-show:')->name('member.notifications.show');
+    Route::patch('/member/notifications/{id}', [NotificationController::class, 'update'])->whereUuid('id')->middleware('throttle:30,1,notifications-update:')->name('member.notifications.update');
+    Route::post('/member/notifications/bulk', [NotificationController::class, 'bulk'])->middleware('throttle:10,1,notifications-bulk:')->name('member.notifications.bulk');
     foreach (config('member_navigation') as $key => $module) {
         Route::view('/member/upcoming/'.$module['slug'], 'identity.member-coming-soon', ['moduleKey' => $key, 'moduleIcon' => $module['icon']])->name('member.upcoming.'.$key);
     }

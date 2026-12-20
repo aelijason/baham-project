@@ -20,7 +20,7 @@
                     ['unlocked_contacts', 'member.upcoming.unlocked_contacts', 'sidebar-lock-open', request()->routeIs('member.upcoming.unlocked_contacts')],
                 ],
                 'services' => [
-                    ['my_membership', 'member.upcoming.my_membership', 'sidebar-crown', request()->routeIs('member.upcoming.my_membership')],
+                    ['my_membership', 'member.membership', 'sidebar-crown', request()->routeIs('member.membership')],
                     ['personal_matchmaking', 'member.upcoming.personal_matchmaking', 'sidebar-users', request()->routeIs('member.upcoming.personal_matchmaking')],
                     ['payments_transactions', 'member.upcoming.payments_transactions', 'sidebar-wallet', request()->routeIs('member.upcoming.payments_transactions')],
                 ],

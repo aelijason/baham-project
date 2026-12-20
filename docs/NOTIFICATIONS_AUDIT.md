@@ -2,9 +2,9 @@
 
 Scope: current Laravel Notifications implementation on `feature/notifications`. Automated tests use isolated SQLite fixtures. Browser checks used a separate temporary SQLite database and a headless Edge session; they did not touch the owner's account. The 58 checks are 33 PASS, 18 PARTIAL, 5 DEFERRED and 2 NOT TESTED. `PASS` means the behavior was executed. `PARTIAL` means only some behavior was exercised or a requested part is absent. `NOT TESTED` is not acceptance.
 
-Evidence abbreviations: **F** = Laravel feature tests, **B** = `node tests/browser/notifications-smoke.mjs`, **S** = source/schema inspection, **L** = local Docker migration and integrity checks recorded in PROGRESS.md.
+Evidence abbreviations: **F** = Laravel feature tests, **B** = browser checks conducted before the owner-requested removal of the browser script, **S** = source/schema inspection, **L** = local Docker migration and integrity checks recorded in PROGRESS.md. The Notifications feature test file was also removed at the owner's request; historical results remain recorded below.
 
-Final isolated browser screenshots are in `.tools/notifications-qa-525eba2a-e867-47fb-ae15-f672cd433ab6/` (`notifications-1440.png`, `notifications-390.png`, `notifications-urdu-360.png`). The final 1440px and Urdu 360px layouts were visually inspected; the final run also exercised a second process creating a new notice and the open page refreshing its counts. Final full-suite figures are recorded in PROGRESS.md.
+The isolated browser screenshots were visually inspected during the audit and subsequently removed at the owner's request. The historical browser run exercised a second process creating a new notice and the open page refreshing its counts. Historical full-suite figures are recorded in PROGRESS.md.
 
 | Feature | Status | Test method and evidence | Issues / fixes |
 | --- | --- | --- | --- |

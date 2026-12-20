@@ -18,7 +18,7 @@ class LocaleController extends Controller
                 'member.preferences',
                 'home', 'how-it-works', 'membership', 'personal-matchmaking', 'about', 'faq',
                 'contact', 'safety', 'privacy', 'terms', 'agent.apply', 'login', 'register',
-                'password.request', 'password.reset', 'verification.notice', 'member.home', 'member.notifications', 'agent.home', 'admin.home', 'admin.members', 'admin.member', 'admin.deletions', 'admin.audit', 'profile.edit', 'synthetic.member', 'synthetic.queue', 'settings.edit', 'member.identity-verification', 'image-prototype.form', 'image-prototype.queue', 'discovery.preview', 'discovery.search', 'discovery.saved-searches', 'discovery.interests', 'discovery.photo-requests', 'discovery.interaction-notifications', 'discovery.admin-reports', 'discovery.blocked', 'discovery.notifications',
+                'password.request', 'password.reset', 'verification.notice', 'member.home', 'member.membership', 'member.notifications', 'agent.home', 'admin.home', 'admin.members', 'admin.member', 'admin.deletions', 'admin.audit', 'profile.edit', 'synthetic.member', 'synthetic.queue', 'settings.edit', 'member.identity-verification', 'image-prototype.form', 'image-prototype.queue', 'discovery.preview', 'discovery.search', 'discovery.saved-searches', 'discovery.interests', 'discovery.photo-requests', 'discovery.interaction-notifications', 'discovery.admin-reports', 'discovery.blocked', 'discovery.notifications',
             ])],
             'reset_token' => ['nullable', 'required_if:return_route,password.reset', 'string', 'max:256', 'regex:/^[A-Za-z0-9_-]+$/'],
             'reset_email' => ['nullable', 'string', 'email', 'max:254'],
