@@ -140,14 +140,14 @@ class MemberSettingsTest extends TestCase
         }
         $this->get(route('settings.edit', ['section' => 'blocked']))->assertSee('Blocking members will become available with member discovery.');
         $this->get(route('settings.edit', ['section' => 'privacy']))->assertSee('name="visibility"', false);
-        $this->get(route('settings.edit', ['section' => 'notifications']))->assertSee('name="new_match"', false);
+        $this->get(route('settings.edit', ['section' => 'notifications']))->assertSee('name="new_interest"', false)->assertDontSee('name="whatsapp"', false);
 
         $this->put('/member/profile/sections/privacy', ['visibility' => 'visible', 'photo_visibility' => 'approved'])
             ->assertRedirect(route('settings.edit', ['section' => 'privacy']))->assertSessionHasNoErrors();
-        $this->put('/member/profile/sections/notifications', ['new_match' => 1, 'promotional' => 1])
+        $this->put('/member/profile/sections/notifications', ['new_interest' => 1])
             ->assertRedirect(route('settings.edit', ['section' => 'notifications']))->assertSessionHasNoErrors();
         $this->assertDatabaseHas('profiles', ['user_id' => $member->id, 'visible' => 1]);
-        $this->assertSame(1, data_get(MemberProfileDetails::query()->where('user_id', $member->id)->firstOrFail()->data, 'notifications.new_match'));
+        $this->assertSame(1, data_get(MemberProfileDetails::query()->where('user_id', $member->id)->firstOrFail()->data, 'notifications.new_interest'));
     }
 
     public function test_identity_verification_screen_is_localized_and_never_accepts_real_identity_uploads(): void

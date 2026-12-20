@@ -5,6 +5,7 @@ namespace App\Modules\Verification\Http;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Discovery\ProfileSearchIndex;
+use App\Modules\Notifications\MemberNotifier;
 use App\Modules\Verification\Images\IdentityFileCleanup;
 use App\Modules\Verification\Images\ImagePreparationException;
 use App\Modules\Verification\Images\ImagePreparer;
@@ -117,6 +118,7 @@ final class IdentityVerificationController extends Controller
                 }
                 $eventId = DB::table('identity_verification_events')->insertGetId(['verification_id' => $id, 'actor_id' => $request->user()->id, 'action' => 'submitted', 'position' => null, 'submission_version' => $existing ? $existing->submission_version + 1 : 1, 'details' => json_encode(['positions' => array_keys($keys)]), 'occurred_at' => now()]);
                 DB::table('identity_verification_notifications')->insert(['user_id' => $request->user()->id, 'event_id' => $eventId, 'event_type' => 'submitted', 'email_status' => 'pending', 'created_at' => now()]);
+                app(MemberNotifier::class)->record($request->user(), 'identity_submitted', 'identity:'.$eventId, (string) $id);
             });
         } catch (\Throwable $error) {
             foreach ($keys as $key) {
@@ -259,6 +261,9 @@ final class IdentityVerificationController extends Controller
             }
             $eventId = DB::table('identity_verification_events')->insertGetId(['verification_id' => $id, 'actor_id' => $request->user()->id, 'action' => $data['decision'], 'position' => null, 'submission_version' => $record->submission_version, 'details' => json_encode(['reason' => in_array($data['decision'], ['rejected', 'resubmission', 'revoked'], true) ? $data['rejection_reason'] : null, 'positions' => $requested, 'checklist' => $checklist]), 'occurred_at' => now()]);
             DB::table('identity_verification_notifications')->insert(['user_id' => $record->user_id, 'event_id' => $eventId, 'event_type' => $data['decision'], 'email_status' => $data['decision'] === 'under_review' ? 'not_required' : 'pending', 'created_at' => now()]);
+            if ($member) {
+                app(MemberNotifier::class)->record($member, 'identity_'.$data['decision'], 'identity:'.$eventId, (string) $id);
+            }
         });
 
         return to_route('identity-verification.queue')->with('status', 'Review decision saved.');

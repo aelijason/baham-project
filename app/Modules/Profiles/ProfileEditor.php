@@ -64,6 +64,9 @@ final class ProfileEditor
         $data['notifications']['promotional'] ??= false;
         $data['notifications']['email'] ??= true;
         $data['notifications']['payment'] = true;
+        foreach (['new_interest', 'mutual_match', 'photo_access'] as $supportedNotification) {
+            $data['notifications'][$supportedNotification] ??= true;
+        }
         if ($preference) {
             $data['partner']['age_min'] = $preference->age_min;
             $data['partner']['age_max'] = $preference->age_max;
@@ -99,6 +102,9 @@ final class ProfileEditor
             $values = [];
             foreach (ProfileFields::fields($section) as $key => $field) {
                 if (in_array($field['type'], ['readonly', 'blocked']) || ($field['deferred'] ?? false)) {
+                    continue;
+                }
+                if ($section === 'notifications' && ! array_key_exists($key, $input) && ! in_array($key, ['new_interest', 'mutual_match', 'photo_access'], true)) {
                     continue;
                 }
                 $values[$key] = $input[$key] ?? ($field['type'] === 'multi' ? [] : ($field['type'] === 'checkbox' ? false : null));
@@ -209,8 +215,10 @@ final class ProfileEditor
             }
             if ($section === 'notifications') {
                 $values['payment'] = true;
+                $values['promotional'] ??= $data['notifications']['promotional'] ?? false;
+                $values['email'] ??= $data['notifications']['email'] ?? true;
             }
-            $data[$section] = $section === 'partner' ? array_replace($data[$section] ?? [], $values) : $values;
+            $data[$section] = in_array($section, ['partner', 'notifications'], true) ? array_replace($data[$section] ?? [], $values) : $values;
             $details->data = $data;
             $details->save();
             $profile->completed_at = ProfileCompletion::progress($user, $profile, $details)['complete'] ? ($profile->completed_at ?? now()) : null;

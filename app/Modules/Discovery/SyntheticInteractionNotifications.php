@@ -3,6 +3,7 @@
 namespace App\Modules\Discovery;
 
 use App\Models\User;
+use App\Modules\Notifications\MemberNotifier;
 use App\Modules\Profiles\Models\MemberProfileDetails;
 use Illuminate\Support\Facades\DB;
 
@@ -18,6 +19,7 @@ final class SyntheticInteractionNotifications
             return;
         }
         $details = MemberProfileDetails::query()->where('user_id', $recipient->id)->first();
+        app(MemberNotifier::class)->record($recipient, $event, $event.':'.$sourceId, (string) $sourceId, $actor->id);
         if (! in_array(data_get($details?->data, 'notifications.'.$preference), [true, 1, '1'], true)) {
             return;
         }

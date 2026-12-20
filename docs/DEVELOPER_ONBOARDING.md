@@ -24,6 +24,8 @@ docker compose up -d
 
 Open `http://127.0.0.1:18000`; local test mail is captured at `http://127.0.0.1:18025`. Use only addresses and accounts you are authorized to create for local testing. Mailpit captures SMTP by default; do not configure SMTP relaying or external mail providers in this environment. Its web UI is bound to localhost and is for synthetic messages only.
 
+After registering, open Mailpit and read the Baham verification message to get the six-digit OTP. If delivery previously failed, use Resend code on the verification page after the mail configuration is fixed.
+
 The setup command creates a random key only if this project's dedicated state volume has none, installs dependencies, creates an isolated SQLite database if absent, runs non-destructive pending migrations there, and builds assets. It never seeds accounts. Avoid simultaneous first setup for the same project name. If a setup or build fails, investigate rather than deleting volumes. The Docker entrypoint intentionally uses the container's PHP 8.4 binary; the `scripts/php.cmd` requirement remains in force for PHP commands on the existing Windows host. This distinction needs owner review because AGENTS.md currently describes the Windows wrapper without a container exception.
 
 The separate Vite service exposes only localhost. `public/hot` and development build artifacts belong to the clean checkout. If hot reload is not needed, start `app` and `mailpit` rather than `vite`; test the production build with `docker compose run --rm app npm run build`.

@@ -84,6 +84,7 @@ class IdentityVerificationTest extends TestCase
         $this->post(route('identity-verification.review', $record->id), ['decision' => 'approved', 'checklist' => ['sides', 'readable', 'document_visible', 'legible', 'consistent']])->assertRedirect();
         $this->assertNotNull($member->fresh()->identity_verified_at);
         $this->assertDatabaseHas('identity_verification_events', ['verification_id' => $record->id, 'actor_id' => $admin->id, 'action' => 'approved']);
+        $this->assertDatabaseHas('member_notifications', ['recipient_id' => $member->id, 'event' => 'identity_approved', 'source_id' => (string) $record->id]);
         $this->post(route('identity-verification.review', $record->id), ['decision' => 'rejected', 'rejection_reason' => 'Document is unreadable.'])->assertStatus(409);
         $this->assertNotNull($file->storage_key);
     }

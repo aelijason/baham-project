@@ -135,8 +135,10 @@ class SyntheticPhotoAccessTest extends TestCase
         $this->actingAs($viewer)->post(route('discovery.photo-requests.store', app(SyntheticProfileSearch::class)->publicId($owner)), ['confirm' => 1])->assertRedirect();
         $id = DB::table('member_photo_access_requests')->value('id');
         $this->assertDatabaseHas('member_interaction_notifications', ['recipient_id' => $owner->id, 'event' => 'photo_requested']);
+        $this->assertDatabaseHas('member_notifications', ['recipient_id' => $owner->id, 'event' => 'photo_requested', 'source_id' => (string) $id]);
         $this->actingAs($owner)->put(route('discovery.photo-requests.update', $id), ['action' => 'decline'])->assertRedirect();
         $this->assertDatabaseHas('member_interaction_notifications', ['recipient_id' => $viewer->id, 'event' => 'photo_declined']);
+        $this->assertDatabaseHas('member_notifications', ['recipient_id' => $viewer->id, 'event' => 'photo_declined', 'source_id' => (string) $id]);
         $this->actingAs($viewer)->get(route('discovery.interaction-notifications'))->assertSee('A photo access request was declined.');
     }
 

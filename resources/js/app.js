@@ -426,6 +426,91 @@ document.querySelectorAll('[data-header-disclosure]').forEach(disclosure => {
     disclosure.addEventListener('keydown', event => { if (event.key === 'Escape') { disclosure.open = false; disclosure.querySelector('summary').focus(); } });
 });
 
+const notificationHeader = document.querySelector('[data-notification-feed]');
+if (notificationHeader) {
+    let refreshing = false;
+    const refreshNotifications = async () => {
+        if (refreshing || document.hidden) return;
+        refreshing = true;
+        const error = notificationHeader.querySelector('[data-notification-refresh-error]');
+        try {
+            notificationHeader.setAttribute('aria-busy', 'true');
+            const response = await fetch(notificationHeader.dataset.notificationFeed, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+            if (!response.ok) throw new Error('Notification refresh failed');
+            const data = await response.json();
+            document.querySelectorAll('[data-notification-count]').forEach(badge => {
+                badge.hidden = !data.unread;
+                badge.textContent = data.unread > 99 ? '99+' : String(data.unread);
+            });
+            if (data.counts) {
+                let listChanged = false;
+                document.querySelectorAll('[data-notification-stat]').forEach(element => {
+                    const value = data.counts[element.dataset.notificationStat];
+                    if (typeof value !== 'number') return;
+                    if (element.textContent.trim() !== String(value)) listChanged = true;
+                    element.textContent = String(value);
+                });
+                document.querySelectorAll('[data-notification-tab-count]').forEach(element => {
+                    const value = data.counts[element.dataset.notificationTabCount];
+                    if (typeof value === 'number') element.textContent = `(${value})`;
+                });
+                const banner = document.querySelector('[data-notification-list-refresh]');
+                if (banner && listChanged) banner.hidden = false;
+            }
+            const list = notificationHeader.querySelector('[data-notification-recent]');
+            list.replaceChildren();
+            for (const item of data.recent) {
+                const url = new URL(item.url, location.origin);
+                if (url.origin !== location.origin) continue;
+                const link = document.createElement('a');
+                link.href = url.href;
+                const title = document.createElement('span');
+                title.textContent = item.title + (item.unread ? ' •' : '');
+                const detail = document.createElement('small');
+                detail.textContent = `${item.body} · ${item.time}`;
+                link.append(title, detail);
+                list.append(link);
+            }
+            if (!data.recent.length) {
+                const empty = document.createElement('p');
+                empty.textContent = notificationHeader.dataset.notificationEmpty;
+                list.append(empty);
+            }
+            if (error) error.hidden = true;
+        } catch {
+            if (error) {
+                error.textContent = navigator.onLine ? notificationHeader.dataset.notificationError : notificationHeader.dataset.notificationOffline;
+                error.hidden = false;
+            }
+        } finally {
+            refreshing = false;
+            notificationHeader.removeAttribute('aria-busy');
+        }
+    };
+    setInterval(refreshNotifications, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNotifications(); });
+    window.addEventListener('focus', refreshNotifications);
+}
+
+const notificationSelectAll = document.querySelector('[data-notification-select-all]');
+if (notificationSelectAll) {
+    const boxes = [...document.querySelectorAll('[data-notification-select]')];
+    const count = document.querySelector('[data-notification-selected]');
+    const apply = document.querySelector('[data-notification-apply]');
+    const label = count?.textContent || '';
+    const update = () => {
+        const selected = boxes.filter(box => box.checked).length;
+        if (count) count.textContent = label.replace(/\d+/, String(selected));
+        notificationSelectAll.checked = selected > 0 && selected === boxes.length;
+        notificationSelectAll.indeterminate = selected > 0 && selected < boxes.length;
+        if (apply) apply.disabled = selected === 0;
+    };
+    notificationSelectAll.disabled = boxes.length === 0;
+    notificationSelectAll.addEventListener('change', () => { boxes.forEach(box => { box.checked = notificationSelectAll.checked; }); update(); });
+    boxes.forEach(box => box.addEventListener('change', update));
+    update();
+}
+
 document.querySelectorAll('[data-password-toggle]').forEach((button) => {
     const input = document.getElementById(button.dataset.passwordToggle);
     if (!input) return;

@@ -1,4 +1,4 @@
-@props(['showUtilities' => true])
+@props(['showUtilities' => true, 'headerUnread' => 0])
 @php $role = auth()->user()->role; @endphp
 <nav class="dashboard-links" aria-label="{{ __('navigation.role_'.$role->value).' '.__('navigation.navigation') }}" data-dashboard-links>
     @if($role === \App\Modules\Identity\Enums\Role::Member)
@@ -25,7 +25,7 @@
                     ['payments_transactions', 'member.upcoming.payments_transactions', 'sidebar-wallet', request()->routeIs('member.upcoming.payments_transactions')],
                 ],
                 'account' => [
-                    ['notifications', 'discovery.interaction-notifications', 'sidebar-bell', request()->routeIs('member.upcoming.notifications', 'discovery.interaction-notifications')],
+                    ['notifications', 'member.notifications', 'sidebar-bell', request()->routeIs('member.notifications*')],
                     ['settings', 'settings.edit', 'sidebar-settings', request()->routeIs('settings.edit', 'member.security*')],
                     ['support', 'contact', 'sidebar-headset', request()->routeIs('contact')],
                 ],
@@ -34,7 +34,7 @@
         @foreach($groups as $group => $items)
             <p class="member-nav-heading">{{ __('member_navigation.'.$group) }}</p>
             @foreach($items as [$key, $routeName, $icon, $active])
-                <a data-member-nav-item="{{ $key }}" href="{{ route($routeName) }}" aria-label="{{ __('member_navigation.'.$key) }}" @if($active) aria-current="page" @endif><x-registration-icon :name="$icon" /><span>{{ __('member_navigation.'.$key) }}</span></a>
+                <a data-member-nav-item="{{ $key }}" href="{{ route($routeName) }}" aria-label="{{ __('member_navigation.'.$key) }}" @if($active) aria-current="page" @endif><x-registration-icon :name="$icon" /><span>{{ __('member_navigation.'.$key) }}</span>@if($key === 'notifications')<span class="member-notification-badge" data-notification-count @if(!$headerUnread) hidden @endif>{{ $headerUnread > 99 ? '99+' : $headerUnread }}</span>@endif</a>
             @endforeach
         @endforeach
         @if($showUtilities)

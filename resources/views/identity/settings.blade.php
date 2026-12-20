@@ -69,12 +69,11 @@
             @include('profiles.settings-sessions')
         @endif
     @elseif($settingsSection === 'notifications')
-        <p class="settings-note">{{ __('settings.notifications_help') }}</p>
+        <p class="settings-note">{{ __('settings.notifications_help') }} {{ __('notifications.description') }}</p>
         <form method="POST" action="{{ route('profile.section.update', 'notifications') }}">@csrf @method('PUT')
             <div class="settings-notification-grid">
-                @foreach(['Matchmaking activity' => ['new_match', 'new_interest', 'profile_view', 'mutual_match', 'photo_access', 'contact_unlock'], 'Membership & services' => ['membership', 'case_updates', 'promotional'], 'Communication channels' => ['email', 'sms', 'whatsapp'], 'Essential notifications' => ['payment']] as $title => $names)
-                    <section class="settings-panel"><div class="settings-panel-heading"><span class="settings-card-icon"><x-profile-icon :name="['Matchmaking activity' => 'users-round', 'Membership & services' => 'award', 'Communication channels' => 'mail', 'Essential notifications' => 'shield-check'][$title]" /></span><h2>{{ __($title) }}</h2></div>@foreach($names as $name) @php($field = \App\Modules\Profiles\ProfileFields::fields('notifications')[$name])<x-profile-editor-field :field="$field" :name="$name" section="notifications" :value="old('_profile_section') === 'notifications' ? old($name) : ($editorValues['notifications'][$name] ?? null)" /> @endforeach @if($title === 'Essential notifications')<p><strong>{{ __('settings.security_alerts') }}</strong></p><p><strong>{{ __('settings.identity_decisions') }}</strong></p><p>{{ __('settings.essential_notice') }}</p>@endif</section>
-                @endforeach
+                <section class="settings-panel"><div class="settings-panel-heading"><span class="settings-card-icon"><x-profile-icon name="users-round" /></span><h2>{{ __('notifications.interactions') }}</h2></div>@foreach(['new_interest', 'mutual_match', 'photo_access'] as $name) @php($field = \App\Modules\Profiles\ProfileFields::fields('notifications')[$name])<x-profile-editor-field :field="$field" :name="$name" section="notifications" :value="old('_profile_section') === 'notifications' ? old($name) : ($editorValues['notifications'][$name] ?? null)" /> @endforeach</section>
+                <section class="settings-panel"><div class="settings-panel-heading"><span class="settings-card-icon"><x-profile-icon name="shield-check" /></span><h2>{{ __('settings.security_alerts') }}</h2></div><p>{{ __('settings.essential_notice') }}</p><p>{{ __('settings.identity_decisions') }}</p></section>
             </div>
             <div class="settings-actions"><a class="settings-action" href="{{ route('settings.edit', ['section' => 'notifications']) }}">{{ __('Cancel') }}</a><button class="button baham-interactive" type="submit">{{ __('settings.save_changes') }}</button></div>
         </form>

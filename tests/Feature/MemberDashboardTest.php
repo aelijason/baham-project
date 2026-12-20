@@ -186,6 +186,7 @@ class MemberDashboardTest extends TestCase
         $this->assertSame($oldHash, $user->fresh()->password);
         $payload['current_password'] = 'Synthetic-password-123';
         $this->put('/member/settings/password', $payload)->assertRedirect(route('settings.edit', ['section' => 'security']))->assertSessionHas('status', __('member.password_saved'));
+        $this->assertDatabaseHas('member_notifications', ['recipient_id' => $user->id, 'event' => 'password_changed']);
         $this->assertTrue(Hash::check($payload['password'], $user->fresh()->password));
         $this->assertNotSame($oldSession, session()->getId());
         $this->assertNotSame($oldRemember, $user->fresh()->remember_token);

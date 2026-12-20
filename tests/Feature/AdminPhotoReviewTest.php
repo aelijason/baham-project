@@ -54,6 +54,7 @@ class AdminPhotoReviewTest extends TestCase
         $this->assertSame('image/jpeg', getimagesizefromstring($imageResponse->getContent())['mime'] ?? null);
         $this->post(route('admin.photos.decide', $photo->id), ['decision' => 'approved', 'notes' => 'Private synthetic note'])->assertRedirect();
         $this->assertSame('approved', $photo->fresh()->status);
+        $this->assertDatabaseHas('member_notifications', ['recipient_id' => $member->id, 'event' => 'photo_review_approved', 'source_id' => $photo->id]);
         $this->assertArrayNotHasKey('review_notes', $photo->fresh()->toArray());
         $this->post(route('admin.photos.decide', $photo->id), ['decision' => 'revoked'])->assertSessionHasErrors('reason');
         $this->post(route('admin.photos.decide', $photo->id), ['decision' => 'revoked', 'reason' => 'Please replace'])->assertRedirect();

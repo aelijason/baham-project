@@ -10,6 +10,7 @@ use App\Modules\Identity\Http\Requests\DeletionRequest;
 use App\Modules\Identity\Http\Requests\MemberPasswordRequest;
 use App\Modules\Identity\Models\MemberSecurity;
 use App\Modules\Identity\Support\DeleteMemberAccount;
+use App\Modules\Notifications\MemberNotifier;
 use App\Modules\Profiles\Models\MemberProfileDetails;
 use App\Modules\Profiles\Models\MemberProfilePhoto;
 use App\Modules\Profiles\Models\Preference;
@@ -96,6 +97,7 @@ class MemberSettingsController extends Controller
             abort_unless(Hash::check($request->validated('current_password'), $locked->password), 403);
             $locked->forceFill(['password' => $request->validated('password'), 'remember_token' => Str::random(60)])->save();
             DB::table('password_reset_tokens')->where('email', $locked->email)->delete();
+            app(MemberNotifier::class)->record($locked, 'password_changed', 'password:'.$locked->id.':'.now()->format('YmdHis.u'));
             $user->setRawAttributes($locked->getAttributes(), true);
         });
         $request->session()->regenerate();

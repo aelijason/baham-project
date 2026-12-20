@@ -12,5 +12,4 @@ return [
     'my_membership' => ['slug' => 'my-membership', 'icon' => 'award'],
     'personal_matchmaking' => ['slug' => 'personal-matchmaking', 'icon' => 'users'],
     'payments_transactions' => ['slug' => 'payments-transactions', 'icon' => 'wallet'],
-    'notifications' => ['slug' => 'notifications', 'icon' => 'bell'],
 ];

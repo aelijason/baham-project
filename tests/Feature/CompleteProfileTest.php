@@ -596,11 +596,11 @@ class CompleteProfileTest extends TestCase
         $this->actingAs($this->member());
         $this->get('/member/profile')->assertOk()->assertDontSee('data-profile-group-tab="account"', false)->assertDontSee('name="email"', false);
         $this->get(route('settings.edit', ['section' => 'privacy']))->assertOk()->assertSee('name="visibility"', false);
-        $this->get(route('settings.edit', ['section' => 'notifications']))->assertOk()->assertSee('name="new_match"', false);
+        $this->get(route('settings.edit', ['section' => 'notifications']))->assertOk()->assertSee('name="new_interest"', false)->assertDontSee('name="sms"', false);
         $this->save('privacy', ['visibility' => 'visible', 'pause' => 1, 'photo_visibility' => 'verified', 'income_visible' => 1])->assertSessionHasNoErrors();
         $this->assertFalse(Profile::sole()->visible);
         $this->save('privacy', ['anonymous' => 1])->assertSessionHasErrors('anonymous');
-        $this->save('notifications', ['payment' => 0, 'new_match' => 1])->assertSessionHasNoErrors();
+        $this->save('notifications', ['payment' => 0, 'new_interest' => 1])->assertSessionHasNoErrors();
         $data = MemberProfileDetails::sole()->data['notifications'];
         $this->assertTrue($data['payment']);
         $this->assertFalse($data['promotional']);

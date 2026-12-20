@@ -1,5 +1,7 @@
 # Proposed schema and invariants
 
+2026-12-20 normal member notifications: additive `member_notifications` UUID-keyed table; recipient user FK cascades on account deletion, optional actor user FK nulls on deletion, fixed event/category/priority/source identifiers, recipient-scoped unique dedupe key, read/archive/dismiss timestamps, and recipient/status/date indexes. No private payload, arbitrary URL or external-delivery record. The older `member_interaction_notifications` table and its records are preserved; there is no automatic backfill of uncertain preview history. See [NOTIFICATIONS.md](NOTIFICATIONS.md).
+
 **Owner decision, 12 December 2026:** The current development policy is in [OWNER_DEVELOPMENT_POLICY.md](OWNER_DEVELOPMENT_POLICY.md). Historical synthetic-only manual development requirements are superseded; existing code restrictions remain until safely changed and verified. Security, consent, preservation of real data, and production release safeguards remain required.
 ## Synthetic report reviews
 `synthetic_report_reviews` records one fictional review per synthetic report, with the reviewing synthetic administrator and time. It does not resolve a real complaint or send notifications. It was introduced during interrupted Day 12 work and checked during Day 13 regression testing.

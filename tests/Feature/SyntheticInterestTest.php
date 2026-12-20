@@ -100,6 +100,21 @@ class SyntheticInterestTest extends TestCase
         $this->assertDatabaseHas('member_interest_requests', ['id' => $id, 'status' => 'withdrawn']);
     }
 
+    public function test_stale_actor_index_does_not_leave_ghost_notification_counts_or_page_results(): void
+    {
+        $sender = $this->ready('sender@example.test');
+        $recipient = $this->ready('recipient@example.test');
+        $this->actingAs($sender)->post(route('discovery.interests.store', app(SyntheticProfileSearch::class)->publicId($recipient)), ['confirm' => 1])->assertRedirect();
+        $this->assertDatabaseHas('member_notifications', ['recipient_id' => $recipient->id, 'event' => 'interest_received']);
+
+        DB::table('profile_search_index')->where('user_id', $sender->id)->update(['age_as_of' => now()->subDay()->toDateString()]);
+        $this->actingAs($recipient)->get(route('member.notifications'))
+            ->assertOk()
+            ->assertViewHas('stats', fn ($stats) => $stats['total'] === 0 && $stats['unread'] === 0)
+            ->assertViewHas('items', fn ($items) => $items->total() === 0 && $items->count() === 0);
+        $this->get(route('member.notifications.feed'))->assertOk()->assertJsonPath('unread', 0);
+    }
+
     public function test_reviewed_only_recipient_requires_an_active_review(): void
     {
         $sender = $this->ready('sender@example.test');
@@ -128,6 +143,8 @@ class SyntheticInterestTest extends TestCase
         $interestId = DB::table('member_interest_requests')->value('id');
         $notice = DB::table('member_interaction_notifications')->where('recipient_id', $recipient->id)->first();
         $this->assertSame('interest_received', $notice->event);
+        $this->assertDatabaseHas('member_notifications', ['recipient_id' => $recipient->id, 'event' => 'interest_received', 'source_id' => (string) $interestId]);
+        $this->actingAs($recipient)->get(route('member.notifications'))->assertOk()->assertSee('New interest request');
         $this->actingAs($sender)->post(route('discovery.interaction-notifications.read', $notice->id))->assertNotFound();
         $this->actingAs($recipient)->get(route('discovery.interaction-notifications'))->assertOk()->assertSee('You received an interest request.');
         $this->post(route('discovery.interaction-notifications.read', $notice->id))->assertRedirect();
@@ -136,6 +153,7 @@ class SyntheticInterestTest extends TestCase
         $this->assertDatabaseHas('member_interaction_notifications', ['recipient_id' => $sender->id, 'event' => 'interest_accepted']);
         app(MemberBlocks::class)->block($recipient, $sender);
         $this->actingAs($sender)->get(route('discovery.interaction-notifications'))->assertDontSee('An interest request was accepted.');
+        $this->get(route('member.notifications'))->assertDontSee('Interest accepted');
     }
 
     public function test_notification_cursor_pages_reach_older_authorized_events_without_leaking_hidden_counts(): void

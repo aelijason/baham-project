@@ -24,6 +24,7 @@
 - Keep component classes grouped near their component styles in the existing global stylesheet. The stylesheet is intentionally kept as one entry file; do not split it into many small files as a cosmetic cleanup.
 - Search Profiles filter form, compact result toolbar, removable filter chips, mobile drawer, and Advanced Filters styles use the `profile-search-*` selectors in `resources/css/app.css`. The newest advanced-panel overrides are at the stylesheet tail so their responsive and open/closed behavior takes precedence over earlier search-filter rules. Keep City and multi-country criteria in Advanced Filters; retain native query parameter names and externally associated sort/view controls when adjusting the layout.
 - Page-specific selectors are appropriate for genuinely different structure or behavior. Preserve specific camera/file, navigation, pagination, admin review and destructive-action treatment.
+- The member notification page uses dashboard cards, settings tabs and panels, and shared buttons. Its `member-notification-*` selectors at the stylesheet tail provide only inbox layout, state and responsive behavior. Tabs wrap at wide dashboard widths so category counts do not hide the last tab; narrow screens keep the shared horizontal tab scroll. The header dropdown retains the shared dashboard disclosure behavior.
 
 ## Dynamic classes
 

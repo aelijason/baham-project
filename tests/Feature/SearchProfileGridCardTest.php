@@ -129,7 +129,7 @@ class SearchProfileGridCardTest extends TestCase
             ->assertSee('name="filters[view]" value="list"', false)
             ->assertSee(route('discovery.saved-searches'), false)
             ->assertDontSee(route('discovery.photo-requests'), false)
-            ->assertSee(route('discovery.interaction-notifications'), false)
+            ->assertSee(route('member.notifications'), false)
             ->assertSee('aria-label="'.__('search_profiles.applied').'"', false);
 
         $this->withSession(['locale' => 'ur'])->actingAs($viewer)->get(route('discovery.search'))

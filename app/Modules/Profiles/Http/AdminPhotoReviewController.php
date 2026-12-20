@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Discovery\ProfileSearchIndex;
 use App\Modules\Discovery\SyntheticProfileSearch;
+use App\Modules\Notifications\MemberNotifier;
 use App\Modules\Profiles\Models\MemberProfilePhoto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -136,6 +137,7 @@ final class AdminPhotoReviewController extends Controller
             abort_unless(in_array($photo->status, $data['decision'] === 'revoked' ? ['approved'] : ['pending'], true), 409);
             $photo->forceFill(['status' => $data['decision'], 'review_reason' => $data['reason'] ?? null, 'review_notes' => ! empty($data['notes']) ? Crypt::encryptString($data['notes']) : null, 'reviewed_by' => $request->user()->id, 'reviewed_at' => now()])->save();
             DB::table('profile_photo_review_events')->insert(['photo_id' => $photo->id, 'member_id' => $photo->user_id, 'actor_id' => $request->user()->id, 'action' => $data['decision'], 'private_notes' => ! empty($data['notes']) ? Crypt::encryptString($data['notes']) : null, 'created_at' => now()]);
+            app(MemberNotifier::class)->record($user, 'photo_review_'.$data['decision'], 'photo-review:'.$photo->id.':'.$data['decision'].':'.$photo->reviewed_at, (string) $photo->id);
             app(ProfileSearchIndex::class)->refresh($user);
         });
 
