@@ -19,6 +19,10 @@ class IdentityServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('account:'.hash('sha256', mb_strtolower(is_string($request->input('email')) ? trim($request->input('email')) : '').'|'.$request->ip())),
         ]);
         RateLimiter::for('identity-recovery', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        RateLimiter::for('admin-mfa', fn (Request $request) => [
+            Limit::perMinute(5)->by('admin-mfa-account:'.($request->user()?->id ?? $request->session()->get('admin_mfa_pending.id', 'none'))),
+            Limit::perMinute(20)->by('admin-mfa-ip:'.$request->ip()),
+        ]);
         RateLimiter::for('identity-verification', fn (Request $request) => [
             Limit::perMinute(10)->by('otp-user:'.$request->user()->id),
             Limit::perMinute(30)->by('otp-ip:'.$request->ip()),

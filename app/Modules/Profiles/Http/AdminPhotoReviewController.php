@@ -64,7 +64,11 @@ final class AdminPhotoReviewController extends Controller
         }
         $query->orderBy('member_profile_photos.created_at', $sort === 'oldest' ? 'asc' : 'desc');
         $photos = $query->paginate(8)->withQueryString();
-        $selected = $photos->getCollection()->firstWhere('id', $filters['photo'] ?? null) ?? $photos->first();
+        $selected = $photos->getCollection()->firstWhere('id', $filters['photo'] ?? null);
+        if (! $selected && ! empty($filters['photo'])) {
+            $selected = (clone $query)->where('member_profile_photos.id', $filters['photo'])->offset(0)->first();
+        }
+        $selected ??= $photos->first();
         $memberPhotos = collect();
         $reviewHistory = collect();
         $memberProfileId = null;

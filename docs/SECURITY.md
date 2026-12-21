@@ -69,6 +69,9 @@ The owner prefers encrypted image files in private cPanel-hosted storage, with f
 Identity request list/detail routes remain protected by verified administrator role, review gate, account middleware and throttling; responses are private/no-store. Image access is only through the encrypted private-storage controller and is logged per position. Decision input is constrained to approved, resubmission, or rejected; resubmission/rejection require a member-facing message and pending state is rechecked under row lock. Approval from either CNIC or Live Photos sets the same Baham badge as directed by the owner. Face capture remains guidance and manual review, not proof of liveness/authenticity. Search/filter values are validated and paginated; no document bytes or search terms are written to the audit trail. Production release flags remain unchanged.
 
 
+## 2026-12-18 administrator account settings continuation
+Administrator phone changes require the current password and store normalized values in the existing encrypted contact field; phone verification is not implemented. Display preferences are scoped to the authenticated administrator and changes are audited. Administrator TOTP, one-use recovery codes, secure verified-email changes and queued security notifications are implemented in the approved reduced scope. Production MFA enrollment is enforced by the admin gate; actual deployment, recovery procedures, independent security review and mail delivery verification remain pending. See docs/ADMIN_ACCOUNT_SETTINGS.md and docs/ADMIN_SECURITY_NOTIFICATIONS.md.
+
 ## 2026-12-11 owner decision: method-specific manual review labels
 Active approved CNIC reviews use ID Reviewed; active approved face-photo reviews use Photo Reviewed. These labels describe manual Baham review only, not government verification or liveness. This supersedes prior conflicting same-badge instructions. Existing review records and production release gates remain unchanged.
 

@@ -34,7 +34,7 @@ class DashboardNavigationTest extends TestCase
         Auth::forgetGuards();
         $response = $this->get('/'.$role->value)->assertOk()
             ->assertSee('class="dashboard-layout"', false)->assertSee('dashboard-topbar')->assertSee('dashboard-mobile-navigation')
-            ->assertSee('Visit Website')->assertSee('Search your workspace')->assertSee('&lt;script&gt;Example&lt;/script&gt;', false)
+            ->assertSee('Visit Website')->assertSee($role === Role::Admin ? 'Search anything in Baham...' : 'Search your workspace')->assertSee('&lt;script&gt;Example&lt;/script&gt;', false)
             ->assertDontSee('<script>Example</script>', false)->assertDontSee('class="site-header"', false)->assertDontSee('class="site-footer"', false);
         foreach (Role::cases() as $target) {
             if ($role !== $target) {
@@ -94,5 +94,27 @@ class DashboardNavigationTest extends TestCase
         Auth::forgetGuards();
         $this->get('/admin')->assertForbidden();
         $this->get('/agent')->assertOk()->assertDontSee('href="'.route('admin.members').'"', false);
+    }
+
+    public function test_admin_sidebar_marks_active_pages_and_hides_unavailable_identity_review(): void
+    {
+        $admin = User::factory()->create(['role' => Role::Admin]);
+        $this->actingAs($admin);
+        config(['identity.real_verification_enabled' => false]);
+        $this->get('/admin')->assertOk()->assertDontSee('href="'.route('identity-verification.queue').'"', false);
+
+        config(['identity.real_verification_enabled' => true, 'identity.data_lifecycle_ready' => true]);
+        foreach ([
+            ['admin.home', 'admin.home'],
+            ['discovery.admin-reports', 'discovery.admin-reports'],
+            ['identity-verification.queue', 'identity-verification.queue'],
+            ['admin.photos.index', 'admin.photos.index'],
+            ['admin.members', 'admin.members'],
+            ['admin.deletions', 'admin.deletions'],
+            ['admin.audit', 'admin.audit'],
+        ] as [$page, $link]) {
+            $response = $this->get(route($page))->assertOk();
+            $this->assertMatchesRegularExpression('/<a href="'.preg_quote(route($link), '/').'"[^>]*aria-current="page"/', $response->getContent());
+        }
     }
 }

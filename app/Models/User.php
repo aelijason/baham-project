@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Discovery\ProfileSearchIndex;
 use App\Modules\Identity\Enums\Role;
+use App\Modules\Identity\Models\AdminPhoto;
 use App\Modules\Identity\Support\EmailVerificationCodes;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -11,6 +12,7 @@ use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
@@ -41,7 +43,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             })->pluck('storage_key');
             $photoKeys = DB::table('member_profile_photos')->where('user_id', $user->id)->pluck('storage_key');
             $cleanupKeys = DB::table('identity_file_cleanup')->where('user_id', $user->id)->pluck('storage_key');
-            $keys = $identityKeys->merge($photoKeys)->merge($cleanupKeys)->unique();
+            $adminPhotoKeys = DB::table('admin_photos')->where('user_id', $user->id)->pluck('storage_key');
+            $keys = $identityKeys->merge($photoKeys)->merge($cleanupKeys)->merge($adminPhotoKeys)->unique();
             foreach ($keys as $key) {
                 if (Storage::disk('local')->exists($key) && ! Storage::disk('local')->delete($key)) {
                     throw new \RuntimeException('Private identity data could not be removed for account deletion.');
@@ -76,6 +79,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function preferredLocale(): string
     {
         return in_array($this->locale, ['en', 'ur'], true) ? $this->locale : 'en';
+    }
+
+    public function adminPhoto(): HasOne
+    {
+        return $this->hasOne(AdminPhoto::class);
     }
 
     public function sendEmailVerificationNotification(): void

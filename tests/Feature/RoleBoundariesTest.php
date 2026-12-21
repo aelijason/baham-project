@@ -149,6 +149,7 @@ class RoleBoundariesTest extends TestCase
         $expected[] = 'admin/profile-photos/{id}';
         $expected[] = 'member/profile/export';
         array_push($expected, 'login/authenticator', 'member/security/setup', 'member/security/confirm', 'member/security/change', 'member/deactivate', 'member/reactivate');
+        array_push($expected, 'login/admin-authenticator', 'admin/settings/security/mfa/setup', 'admin/settings/security/mfa/confirm', 'admin/settings/security/mfa/recovery');
         $expected[] = 'member/discovery-preview/{fixture}/open';
         $expected[] = 'member/discovery-preview/{fixture}/like';
         $expected[] = 'member/discovery-preview/{fixture}/request';
@@ -180,6 +181,25 @@ class RoleBoundariesTest extends TestCase
         $expected[] = 'admin/test-overview/reports/{id}/review';
         $expected[] = 'member/identity-verification';
         $expected[] = 'admin/identity-verifications/{id}';
+        $expected[] = 'admin/settings/password';
+        $expected[] = 'admin/settings/sessions';
+        $expected[] = 'admin/settings/personal';
+        $expected[] = 'admin/settings/photo';
+        $expected[] = 'admin/settings/photo';
+        $expected[] = 'admin/settings/email';
+        $expected[] = 'admin/settings/email/cancel';
+        $expected[] = 'admin/settings/email/verify';
+        $expected[] = 'admin/settings/phone';
+        $expected[] = 'admin/settings/preferences';
+        $expected[] = 'admin/settings/sidebar';
+        $expected[] = 'admin/settings/notifications';
+        $expected[] = 'admin/notifications/read-all';
+        $expected[] = 'admin/notifications/{id}/read';
+        $expected[] = 'admin/notifications/{id}/unread';
+        $expected[] = 'admin/notifications/{id}/retry';
+        $expected[] = 'admin/settings/sessions/{reference}/revoke';
+        $expected[] = 'admin/global-search';
+        $expected[] = 'admin/global-search/results';
         sort($expected);
         $this->assertSame($expected, $writes);
     }

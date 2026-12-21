@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Discovery\ProfileSearchIndex;
+use App\Modules\Identity\Support\AdminSecurityNotifications;
 use App\Modules\Verification\Images\IdentityFileCleanup;
 use App\Modules\Verification\Notifications\DeliverIdentityUpdates;
 use Illuminate\Foundation\Inspiring;
@@ -30,3 +31,9 @@ Artisan::command('baham:identity-notifications', function (DeliverIdentityUpdate
 })->purpose('Deliver pending identity verification update emails');
 
 Schedule::command('baham:identity-notifications')->everyMinute()->withoutOverlapping();
+
+Artisan::command('baham:admin-security-queue', function (AdminSecurityNotifications $notifications) {
+    $this->info('Queued '.$notifications->reconcile().' administrator security deliveries.');
+})->purpose('Recover and enqueue pending administrator security deliveries');
+
+Schedule::command('baham:admin-security-queue')->everyMinute()->withoutOverlapping();

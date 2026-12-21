@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'quick_actions' => 'فوری اقدامات', 'quick_actions_help' => 'دستیاب انتظامی صفحہ کھولیں۔',
+    'manage_members' => 'ارکان کا انتظام', 'review_identity' => 'شناخت کا جائزہ', 'review_photos' => 'تصاویر کا جائزہ', 'review_reports' => 'رپورٹس کا جائزہ',
+    'review_now' => 'جائزہ لیں', 'view_queue' => 'فہرست دیکھیں', 'view_requests' => 'درخواستیں دیکھیں',
+    'recent_decisions' => 'حالیہ جائزوں کی سرگرمی', 'decision_scope' => 'دستیاب جائزوں کے حالیہ فیصلے۔', 'no_decisions' => 'ابھی جائزے کی کوئی سرگرمی درج نہیں ہوئی۔',
+    'decision_photo_approved' => 'تصویر منظور ہوئی', 'decision_photo_rejected' => 'تصویر مسترد ہوئی', 'decision_photo_revoked' => 'تصویر کی منظوری واپس لی گئی',
+    'decision_report_under_review' => 'رکن کی رپورٹ زیر جائزہ', 'decision_report_resolved' => 'رکن کی رپورٹ حل ہوئی', 'decision_report_dismissed' => 'رکن کی رپورٹ خارج ہوئی',
+    'decision_identity_under_review' => 'شناخت کا جائزہ شروع ہوا', 'decision_identity_approved' => 'شناخت کا جائزہ منظور ہوا', 'decision_identity_rejected' => 'شناخت کا جائزہ مسترد ہوا', 'decision_identity_revoked' => 'شناخت کی منظوری واپس لی گئی', 'decision_identity_resubmission' => 'شناخت دوبارہ جمع کرنے کی درخواست ہوئی',
+    'dashboard_intro' => 'ارکان کے اکاؤنٹس اور توجہ طلب درخواستوں کا جائزہ لیں۔',
+    'account_summary' => 'ارکان کے اکاؤنٹس کا خلاصہ', 'requires_attention' => 'توجہ درکار ہے',
+    'pending_identity' => 'شناخت کے زیر التوا جائزے', 'pending_photos' => 'تصاویر کے زیر التوا جائزے',
+    'open_reports' => 'ارکان کی کھلی رپورٹس', 'recorded_deletions' => 'درج شدہ حذف کی درخواستیں',
+    'no_attention' => 'اس وقت کوئی معاملہ توجہ طلب نہیں ہے۔',
+    'recent_activity' => 'منتظم کی حالیہ رسائی', 'view_audit' => 'رسائی کا ریکارڈ دیکھیں',
+    'activity_scope' => 'ڈیش بورڈ کے علاوہ انتظامی صفحات تک حالیہ رسائی۔', 'activity_other' => 'منتظم کی رسائی',
+    'no_activity' => 'منتظم کی دوسری رسائی کا ابھی کوئی ریکارڈ موجود نہیں۔',
     'administration' => 'باہم انتظامیہ', 'navigation' => 'منتظم کی نیویگیشن', 'overview' => 'جائزہ',
     'members' => 'ارکان', 'deletions' => 'حذف کرنے کی درخواستیں', 'audit' => 'رسائی کا ریکارڈ', 'restricted' => 'منتظم کی رسائی',
     'dashboard' => 'منتظم کا ڈیش بورڈ', 'intro' => 'ارکان کے اکاؤنٹس، محفوظ پروفائلز اور درخواستوں کا جائزہ لیں۔',

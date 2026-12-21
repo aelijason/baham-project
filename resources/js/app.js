@@ -361,6 +361,35 @@ for (const trigger of document.querySelectorAll('[data-settings-dialog-trigger]'
     dialog.addEventListener('close', () => trigger.focus());
     if (document.querySelector('[data-settings-dialog-errors]')?.dataset.settingsDialogErrors === dialog.id.replace('settings-', '').replace('-dialog', '')) dialog.showModal();
 }
+const adminEmailVerification = document.querySelector('[data-admin-email-verification]');
+const adminPhotoForm = document.querySelector('[data-admin-photo-form]');
+if (adminPhotoForm) {
+    const fileInput = adminPhotoForm.querySelector('input[type="file"]');
+    const preview = document.querySelector('[data-admin-photo-preview]');
+    const current = document.querySelector('[data-admin-photo-current]');
+    let previewUrl;
+    fileInput.addEventListener('change', () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        const file = fileInput.files?.[0];
+        const valid = file && ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 2 * 1024 * 1024;
+        preview.hidden = !valid;
+        current.hidden = !!valid;
+        if (valid) {
+            previewUrl = URL.createObjectURL(file);
+            preview.src = previewUrl;
+        }
+    });
+}
+if (adminEmailVerification) {
+    const token = window.location.hash.slice(1);
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (/^[a-f0-9]{64}$/.test(token)) {
+        adminEmailVerification.elements.token.value = token;
+        adminEmailVerification.querySelector('button[type="submit"]').disabled = false;
+    } else {
+        adminEmailVerification.querySelector('[data-admin-email-link-error]').hidden = false;
+    }
+}
 if (document.querySelector('[data-profile-editor]')) import('./profile-editor');
 if (document.querySelector('[data-profile-choices]')) import('./preferences-editor');
 
@@ -371,11 +400,31 @@ if (dashboard) {
         dashboard.classList.toggle('sidebar-collapsed', value);
         collapse.setAttribute('aria-expanded', String(!value));
         collapse.setAttribute('aria-label', value ? collapse.dataset.expandLabel : collapse.dataset.collapseLabel);
-        try { sessionStorage.setItem('baham-sidebar-collapsed', String(value)); } catch {}
+        if (!dashboard.dataset.adminSidebarUrl) {
+            try { sessionStorage.setItem('baham-sidebar-collapsed', String(value)); } catch {}
+        }
     };
     collapse.hidden = false;
-    try { setCollapsed(sessionStorage.getItem('baham-sidebar-collapsed') === 'true'); } catch {}
-    collapse.addEventListener('click', () => setCollapsed(!dashboard.classList.contains('sidebar-collapsed')));
+    if (dashboard.dataset.adminSidebarUrl) {
+        setCollapsed(dashboard.dataset.adminSidebarCollapsed === '1');
+        let saveQueue = Promise.resolve();
+        collapse.addEventListener('click', () => {
+            const value = !dashboard.classList.contains('sidebar-collapsed');
+            setCollapsed(value);
+            saveQueue = saveQueue.catch(() => {}).then(async () => {
+                const response = await fetch(dashboard.dataset.adminSidebarUrl, {
+                    method: 'PUT', credentials: 'same-origin', redirect: 'error', keepalive: true,
+                    headers: {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content},
+                    body: JSON.stringify({sidebar_collapsed: value}),
+                });
+                if (!response.ok) throw new Error('Preference could not be saved');
+                document.querySelector('[data-sidebar-save-status]').textContent = 'Sidebar preference saved.';
+            }).catch(() => { document.querySelector('[data-sidebar-save-status]').textContent = 'Sidebar preference could not be saved. Try again.'; });
+        });
+    } else {
+        try { setCollapsed(sessionStorage.getItem('baham-sidebar-collapsed') === 'true'); } catch {}
+        collapse.addEventListener('click', () => setCollapsed(!dashboard.classList.contains('sidebar-collapsed')));
+    }
 
     const drawer = document.querySelector('.dashboard-drawer');
     const opener = document.querySelector('[data-sidebar-open]');
@@ -389,13 +438,93 @@ if (dashboard) {
         matchMedia('(min-width: 901px)').addEventListener('change', event => { if (event.matches && drawer.open) drawer.close(); });
     }
     const search = document.querySelector('[data-workspace-search]');
-    search.addEventListener('input', () => {
+    if (search && !search.dataset.adminMemberSearch) search.addEventListener('input', () => {
         const term = search.value.trim().toLocaleLowerCase();
         const links = [...document.querySelectorAll('[data-workspace-results] a')];
         links.forEach(link => { link.hidden = !link.textContent.toLocaleLowerCase().includes(term); });
         document.querySelector('[data-workspace-empty]').hidden = links.some(link => !link.hidden);
     });
-    search.closest('details').addEventListener('toggle', event => { if (event.target.open) search.focus(); });
+    search?.closest('details').addEventListener('toggle', event => { if (event.target.open) search.focus(); });
+}
+
+const adminGlobal = document.querySelector('[data-admin-global-search]');
+if (adminGlobal) {
+    const input = adminGlobal.querySelector('[data-global-input]');
+    const dropdown = adminGlobal.querySelector('[data-global-dropdown]');
+    const groups = adminGlobal.querySelector('[data-global-groups]');
+    const moreResults = adminGlobal.querySelector('[data-global-more]');
+    const status = adminGlobal.querySelector('[data-global-status]');
+    const retry = adminGlobal.querySelector('[data-global-retry]');
+    const clear = adminGlobal.querySelector('[data-global-clear]');
+    const shortcut = adminGlobal.querySelector('[data-global-shortcut]');
+    if (/Mac|iPhone|iPad/i.test(navigator.userAgentData?.platform || navigator.platform)) { shortcut.textContent = '⌘ K'; shortcut.setAttribute('aria-label', 'Command K'); }
+    const csrf = adminGlobal.querySelector('input[name="_token"]').value;
+    const iconPaths = { page: ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], person: ['M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0'], identity: ['M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5l-8-3Zm-3 10 2 2 4-4'], photo: ['M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'], report: ['M5 21V4m0 0c5-3 9 3 14 0v10c-5 3-9-3-14 0'], deletion: ['M3 6h18M8 6V4h8v2m-1 0-.5 14h-5L9 6m2 4v7m2-7v7'], audit: ['M5 3h14v18H5zM8 8h8M8 12h8M8 16h5'], settings: ['M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1m-8.6 8.6-2.1 2.1M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8'] };
+    let timer, controller, sequence = 0, active = -1, suppressOpen = false;
+    const close = () => { clearTimeout(timer); controller?.abort(); sequence++; dropdown.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; };
+    const restoreFocus = () => { suppressOpen = true; input.focus(); suppressOpen = false; };
+    const highlighted = (element, value, term) => {
+        const index = term ? value.toLocaleLowerCase().indexOf(term.toLocaleLowerCase()) : -1;
+        if (index < 0) { element.textContent = value; return; }
+        element.append(document.createTextNode(value.slice(0, index)));
+        const mark = document.createElement('mark'); mark.textContent = value.slice(index, index + term.length); element.append(mark, document.createTextNode(value.slice(index + term.length)));
+    };
+    const render = (data, term) => {
+        groups.replaceChildren(); moreResults.replaceChildren(); active = -1;
+        status.dataset.state = data.groups.length ? 'ready' : 'empty';
+        status.textContent = data.groups.length ? (term ? 'Search results' : 'Page shortcuts') : 'No matching results found. Try a different name, ID or keyword.';
+        data.groups.forEach(group => {
+            const section = document.createElement('section'); section.setAttribute('role', 'group'); section.setAttribute('aria-label', group.label); const heading = document.createElement('strong'); heading.textContent = group.label; section.append(heading);
+            const list = document.createElement('div');
+            group.items.forEach(item => {
+                const link = document.createElement('a'); link.href = item.url; link.setAttribute('role', 'option'); link.setAttribute('aria-selected', 'false'); link.id = `admin-search-option-${groups.querySelectorAll('[role=option]').length + list.childElementCount}`;
+                const icon = document.createElement('span'); icon.className = 'admin-global-icon'; icon.setAttribute('aria-hidden', 'true');
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.7'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
+                (iconPaths[item.icon] || iconPaths.page).forEach(path => { const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path'); shape.setAttribute('d', path); svg.append(shape); }); icon.append(svg);
+                const content = document.createElement('span'); const title = document.createElement('strong'); highlighted(title, item.title, term); content.append(title);
+                if (item.detail) { const detail = document.createElement('small'); highlighted(detail, item.detail, term); content.append(detail); }
+                link.append(icon, content); list.append(link);
+            });
+            section.append(list);
+            if (group.more && group.key !== 'pages') {
+                const form = document.createElement('form'); form.method = 'POST'; form.action = adminGlobal.dataset.resultsUrl;
+                for (const [name, value] of [['_token', csrf], ['q', term], ['category', group.key]]) { const field = document.createElement('input'); field.type = 'hidden'; field.name = name; field.value = value; form.append(field); }
+                const button = document.createElement('button'); button.type = 'submit'; button.className = 'baham-button baham-button--secondary baham-button--sm baham-interactive admin-global-more'; button.textContent = `View all ${group.label} results →`; form.append(button); moreResults.append(form);
+            }
+            groups.append(section);
+        });
+    };
+    const load = (immediate = false) => {
+        const term = input.value.trim(); clearTimeout(timer); controller?.abort(); const id = ++sequence;
+        dropdown.hidden = false; input.setAttribute('aria-expanded', 'true'); input.removeAttribute('aria-activedescendant'); active = -1; clear.hidden = !input.value; retry.hidden = true; groups.replaceChildren(); moreResults.replaceChildren();
+        if (term.length === 1) { status.dataset.state = 'hint'; status.textContent = 'Enter at least two characters.'; return; }
+        status.dataset.state = 'loading'; status.textContent = 'Searching…';
+        timer = setTimeout(async () => {
+            controller = new AbortController();
+            try {
+                const response = await fetch(adminGlobal.dataset.url, { method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify({ q: term || null }) });
+                if (!response.ok) throw new Error('Search failed');
+                const data = await response.json(); if (id === sequence) render(data, term);
+            } catch (error) { if (error.name !== 'AbortError' && id === sequence) { status.dataset.state = 'error'; status.textContent = 'Unable to search right now. Please try again.'; retry.hidden = false; } }
+        }, immediate ? 0 : 300);
+    };
+    input.addEventListener('focus', () => { if (dropdown.hidden && !suppressOpen) load(true); });
+    input.addEventListener('click', () => { if (dropdown.hidden) load(true); });
+    input.addEventListener('input', () => load());
+    input.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { event.preventDefault(); close(); restoreFocus(); return; }
+        const options = [...groups.querySelectorAll('[role=option]')];
+        if (['ArrowDown', 'ArrowUp'].includes(event.key) && options.length) {
+            event.preventDefault(); active = event.key === 'ArrowDown' ? (active + 1) % options.length : (active <= 0 ? options.length - 1 : active - 1);
+            options.forEach((option, index) => option.setAttribute('aria-selected', String(index === active)));
+            input.setAttribute('aria-activedescendant', options[active].id); options[active].scrollIntoView({ block: 'nearest' });
+        } else if (event.key === 'Enter' && active >= 0 && options[active]) { event.preventDefault(); options[active].click(); }
+    });
+    clear.addEventListener('click', () => { input.value = ''; input.focus(); load(true); });
+    retry.addEventListener('click', () => load(true));
+    adminGlobal.addEventListener('keydown', event => { if (event.key === 'Escape' && event.target !== input) { event.preventDefault(); close(); restoreFocus(); } });
+    document.addEventListener('click', event => { if (!adminGlobal.contains(event.target)) close(); });
+    document.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); input.focus(); if (dropdown.hidden) load(true); } });
 }
 
 document.querySelectorAll('[data-header-disclosure]').forEach(disclosure => {

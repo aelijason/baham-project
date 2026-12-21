@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'quick_actions' => 'Quick actions', 'quick_actions_help' => 'Open an available administration page.',
+    'manage_members' => 'Manage members', 'review_identity' => 'Review identity', 'review_photos' => 'Review photos', 'review_reports' => 'Review reports',
+    'review_now' => 'Review', 'view_queue' => 'View queue', 'view_requests' => 'View requests',
+    'recent_decisions' => 'Recent review activity', 'decision_scope' => 'Recent decisions from available review queues.', 'no_decisions' => 'No review activity has been recorded yet.',
+    'decision_photo_approved' => 'Photo approved', 'decision_photo_rejected' => 'Photo rejected', 'decision_photo_revoked' => 'Photo approval revoked',
+    'decision_report_under_review' => 'Member report under review', 'decision_report_resolved' => 'Member report resolved', 'decision_report_dismissed' => 'Member report dismissed',
+    'decision_identity_under_review' => 'Identity review started', 'decision_identity_approved' => 'Identity review approved', 'decision_identity_rejected' => 'Identity review rejected', 'decision_identity_revoked' => 'Identity approval revoked', 'decision_identity_resubmission' => 'Identity resubmission requested',
+    'dashboard_intro' => 'Monitor member accounts and review the queues that need your attention.',
+    'account_summary' => 'Member account summary', 'requires_attention' => 'Requires attention',
+    'pending_identity' => 'Identity reviews pending', 'pending_photos' => 'Photo reviews pending',
+    'open_reports' => 'Open member reports', 'recorded_deletions' => 'Recorded deletion requests',
+    'no_attention' => 'There are no items requiring attention.',
+    'recent_activity' => 'Recent admin access', 'view_audit' => 'View access audit',
+    'activity_scope' => 'Recent access to administrator pages, excluding dashboard views.', 'activity_other' => 'Administrator access',
+    'no_activity' => 'No other administrator access has been recorded yet.',
     'administration' => 'Baham administration', 'navigation' => 'Administrator navigation', 'overview' => 'Overview',
     'members' => 'Members', 'deletions' => 'Deletion requests', 'audit' => 'Access audit', 'restricted' => 'Administrator access',
     'dashboard' => 'Admin dashboard', 'intro' => 'Review member accounts, saved profiles and account requests.',
@@ -20,5 +35,6 @@ return [
     'audit_help' => 'Administrative access is recorded by administrator ID, action, member ID and time.',
     'time' => 'Time', 'actor' => 'Administrator', 'action' => 'Action',
     'action_overview' => 'Viewed dashboard', 'action_member_list' => 'Viewed member list', 'action_member_view' => 'Viewed member details',
+    'action_member_search' => 'Searched members', 'action_global_search' => 'Searched admin workspace', 'action_password_changed' => 'Changed administrator password', 'action_sessions_revoked' => 'Signed out other sessions',
     'action_deletion_list' => 'Viewed deletion requests', 'action_audit_list' => 'Viewed access audit',
 ];

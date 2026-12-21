@@ -24,6 +24,8 @@
 - Keep component classes grouped near their component styles in the existing global stylesheet. The stylesheet is intentionally kept as one entry file; do not split it into many small files as a cosmetic cleanup.
 - Search Profiles filter form, compact result toolbar, removable filter chips, mobile drawer, and Advanced Filters styles use the `profile-search-*` selectors in `resources/css/app.css`. The newest advanced-panel overrides are at the stylesheet tail so their responsive and open/closed behavior takes precedence over earlier search-filter rules. Keep City and multi-country criteria in Advanced Filters; retain native query parameter names and externally associated sort/view controls when adjusting the layout.
 - Page-specific selectors are appropriate for genuinely different structure or behavior. Preserve specific camera/file, navigation, pagination, admin review and destructive-action treatment.
+- The administrator overview uses scoped `admin-overview-*` layout selectors for summary cards, queue links, shortcuts and activity timelines; it reuses the existing button, member-card and admin-table styles. Its layout uses logical direction and collapses for smaller screens.
+- Administrator account settings use existing cards and global buttons with scoped form and session-list layout styles. The admin header global search uses scoped `admin-global-*` styles; its input deliberately overrides the later dashboard input focus outline because its containing control supplies the visible focus ring. Member and agent workspace search keeps the shared navigation panel.
 
 ## Dynamic classes
 
@@ -50,6 +52,7 @@
 - The Laravel welcome scaffold keeps a compiled Tailwind fallback for the no-manifest case; the live `/` route uses the Baham home controller/view.
 - The phone-input library stylesheet is used by `resources/js/registration-phone.js`.
 - Camera/file inputs, interactive choice widgets, and role-specific navigation/review controls need their own state styling.
+- Administrator notification filters and date-group rows use scoped admin-notifications selectors; action buttons continue to use the shared button component.
 
 ## Cleanup and review
 

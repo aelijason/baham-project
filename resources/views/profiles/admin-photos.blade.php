@@ -34,7 +34,7 @@
                             <span class="admin-photo-queue-copy">
                                 <strong>{{ $photo->member_name ?: __('admin_photo_review.unnamed_member') }}</strong>
                                 <span>{{ __('admin_photo_review.member_number', ['id' => $photo->user_id]) }}</span>
-                                <time datetime="{{ $photo->created_at->toIso8601String() }}">{{ $photo->created_at->format('M j, Y · g:i A') }}</time>
+                                <time datetime="{{ $photo->created_at->toIso8601String() }}">{{ \App\Modules\Identity\Support\AdminDate::format($photo->created_at) }}</time>
                                 <span class="admin-photo-status is-{{ $photo->status }}"><x-profile-icon :name="['pending' => 'clock', 'approved' => 'badge-check', 'rejected' => 'ban', 'revoked' => 'ban'][$photo->status] ?? 'clock'" />{{ __('admin_photo_review.status.'.$photo->status) }}</span>
                             </span>
                             <x-profile-icon name="arrow-right" class="admin-photo-queue-arrow" />
@@ -76,8 +76,8 @@
                             <section class="admin-photo-info-card" aria-labelledby="admin-photo-info-title">
                                 <h3 id="admin-photo-info-title">{{ __('admin_photo_review.details') }}</h3>
                                 <dl>
-                                    <div><dt>{{ __('admin_photo_review.submitted') }}</dt><dd><time datetime="{{ $selected->created_at->toIso8601String() }}">{{ $selected->created_at->format('M j, Y · g:i A') }}</time></dd></div>
-                                    @if($selected->reviewed_at)<div><dt>{{ __('admin_photo_review.reviewed') }}</dt><dd><time datetime="{{ $selected->reviewed_at->toIso8601String() }}">{{ $selected->reviewed_at->format('M j, Y · g:i A') }}</time></dd></div>@endif
+                                    <div><dt>{{ __('admin_photo_review.submitted') }}</dt><dd><time datetime="{{ $selected->created_at->toIso8601String() }}">{{ \App\Modules\Identity\Support\AdminDate::format($selected->created_at) }}</time></dd></div>
+                                    @if($selected->reviewed_at)<div><dt>{{ __('admin_photo_review.reviewed') }}</dt><dd><time datetime="{{ $selected->reviewed_at->toIso8601String() }}">{{ \App\Modules\Identity\Support\AdminDate::format($selected->reviewed_at) }}</time></dd></div>@endif
                                     <div><dt>{{ __('admin_photo_review.file') }}</dt><dd>{{ $fileInfo['format'] ?? __('admin_photo_review.unavailable') }} · {{ $fileInfo ? number_format($fileInfo['size'] / 1024, 1).' KB' : __('admin_photo_review.unavailable') }}</dd></div>
                                     <div><dt>{{ __('admin_photo_review.dimensions') }}</dt><dd>{{ $fileInfo && $fileInfo['width'] && $fileInfo['height'] ? $fileInfo['width'].' × '.$fileInfo['height'] : __('admin_photo_review.unavailable') }}</dd></div>
                                     <div><dt>{{ __('admin_photo_review.total_photos') }}</dt><dd>{{ $memberPhotoCount }}</dd></div>
@@ -90,10 +90,10 @@
                                     @foreach($reviewHistory as $event)
                                         <li class="is-{{ $event->action }}">
                                             <span class="admin-photo-history-marker"><x-profile-icon :name="['approved' => 'badge-check', 'rejected' => 'ban', 'revoked' => 'ban', 'viewed' => 'eye'][$event->action] ?? 'clock'" /></span>
-                                            <div><strong>{{ __('admin_photo_review.events.'.$event->action, ['name' => $event->actor_name ?: __('admin_photo_review.administrator')]) }}</strong><time datetime="{{ \Illuminate\Support\Carbon::parse($event->created_at)->toIso8601String() }}">{{ \Illuminate\Support\Carbon::parse($event->created_at)->format('M j, Y · g:i A') }}</time>@if($event->private_notes)<p><b>{{ __('admin_photo_review.private_notes') }}:</b> {{ $event->private_notes }}</p>@endif</div>
+                                            <div><strong>{{ __('admin_photo_review.events.'.$event->action, ['name' => $event->actor_name ?: __('admin_photo_review.administrator')]) }}</strong><time datetime="{{ \Illuminate\Support\Carbon::parse($event->created_at)->toIso8601String() }}">{{ \App\Modules\Identity\Support\AdminDate::format($event->created_at) }}</time>@if($event->private_notes)<p><b>{{ __('admin_photo_review.private_notes') }}:</b> {{ $event->private_notes }}</p>@endif</div>
                                         </li>
                                     @endforeach
-                                    <li class="is-submitted"><span class="admin-photo-history-marker"><x-profile-icon name="user" /></span><div><strong>{{ __('admin_photo_review.events.submitted') }}</strong><time datetime="{{ $selected->created_at->toIso8601String() }}">{{ $selected->created_at->format('M j, Y · g:i A') }}</time></div></li>
+                                    <li class="is-submitted"><span class="admin-photo-history-marker"><x-profile-icon name="user" /></span><div><strong>{{ __('admin_photo_review.events.submitted') }}</strong><time datetime="{{ $selected->created_at->toIso8601String() }}">{{ \App\Modules\Identity\Support\AdminDate::format($selected->created_at) }}</time></div></li>
                                 </ol>
                             </section>
                         </div>
