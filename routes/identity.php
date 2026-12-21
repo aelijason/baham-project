@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Identity\Http\Controllers\AdminMfaController;
 use App\Modules\Identity\Http\Controllers\MemberSecurityController;
 use App\Modules\Identity\Http\Controllers\PasswordController;
 use App\Modules\Identity\Http\Controllers\RegistrationController;
@@ -14,6 +15,8 @@ Route::middleware(['identity.account', 'guest'])->group(function (): void {
     Route::post('/login', [SessionController::class, 'store'])->middleware('throttle:identity-login');
     Route::get('/login/authenticator', [MemberSecurityController::class, 'challenge'])->name('mfa.challenge');
     Route::post('/login/authenticator', [MemberSecurityController::class, 'verify'])->middleware('throttle:member-mfa')->name('mfa.verify');
+    Route::get('/login/admin-authenticator', [AdminMfaController::class, 'challenge'])->name('admin.mfa.challenge');
+    Route::post('/login/admin-authenticator', [AdminMfaController::class, 'verify'])->middleware('throttle:admin-mfa')->name('admin.mfa.verify');
     Route::get('/forgot-password', [PasswordController::class, 'request'])->name('password.request');
     Route::post('/forgot-password', [PasswordController::class, 'send'])->middleware('throttle:identity-recovery')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordController::class, 'edit'])->name('password.reset');

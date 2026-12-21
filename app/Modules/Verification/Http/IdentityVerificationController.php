@@ -164,8 +164,9 @@ final class IdentityVerificationController extends Controller
             $needle = '%'.addcslashes($filters['q'], '%_\\').'%';
             $query->where(fn ($where) => $where->where('u.name', 'like', $needle)->orWhere('u.email', 'like', $needle)->orWhereRaw('CAST(v.id AS CHAR) LIKE ?', [$needle]));
         }
+        $perPage = DB::table('admin_display_preferences')->where('user_id', request()->user()->id)->value('activity_per_page') ?? 20;
         $records = $query->orderByRaw("CASE WHEN v.status = 'pending' THEN 0 ELSE 1 END")
-            ->orderBy('v.submitted_at')->paginate(20, ['v.*', 'u.name as member_name', 'u.email as member_email'])->withQueryString();
+            ->orderBy('v.submitted_at')->paginate($perPage, ['v.*', 'u.name as member_name', 'u.email as member_email'])->withQueryString();
         $counts = DB::table('identity_verifications')->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
 
         return response()->view('verification.identity-queue', compact('records', 'counts', 'status', 'method', 'filters'))->header('Cache-Control', 'private, no-store');

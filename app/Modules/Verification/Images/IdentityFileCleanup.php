@@ -12,12 +12,15 @@ final class IdentityFileCleanup
         $cleaned = 0;
         $entries = DB::table('identity_file_cleanup')->where('not_before', '<=', now())->orderBy('id')->limit($limit)->get();
         foreach ($entries as $entry) {
-            if (! preg_match('#\Aidentity-verification/[0-9]+/[0-9a-f-]+\.enc\z#D', $entry->storage_key)) {
+            $identityFile = preg_match('#\Aidentity-verification/[0-9]+/[0-9a-f-]+\.enc\z#D', $entry->storage_key);
+            $adminPhoto = preg_match('#\Aadmin-photos/[0-9]+/[0-9a-f-]+\.enc\z#D', $entry->storage_key);
+            if (! $identityFile && ! $adminPhoto) {
                 report(new \RuntimeException('Invalid identity cleanup entry.'));
 
                 continue;
             }
-            if (DB::table('identity_verification_files')->where('storage_key', $entry->storage_key)->exists()) {
+            if (($identityFile && DB::table('identity_verification_files')->where('storage_key', $entry->storage_key)->exists())
+                || ($adminPhoto && DB::table('admin_photos')->where('storage_key', $entry->storage_key)->exists())) {
                 DB::table('identity_file_cleanup')->where('id', $entry->id)->delete();
 
                 continue;

@@ -18,7 +18,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 @php($dashboardLayout = auth()->check() && request()->is('member', 'member/*', 'agent', 'agent/*', 'admin', 'admin/*'))
-<body id="top" @class(['dashboard-layout' => $dashboardLayout])>
+@php($adminSidebar = $dashboardLayout && auth()->user()->role === \App\Modules\Identity\Enums\Role::Admin && auth()->user()->can('access-admin-workspace'))
+<body id="top" @class(['dashboard-layout' => $dashboardLayout]) @if($adminSidebar) data-admin-sidebar-url="{{ route('admin.settings.sidebar') }}" data-admin-sidebar-collapsed="{{ (int) (\Illuminate\Support\Facades\DB::table('admin_display_preferences')->where('user_id', auth()->id())->value('sidebar_collapsed') ?? 0) }}" @endif>
     <a class="skip-link" href="#main-content">{{ __('Skip to content') }}</a>
     @if($dashboardLayout)
         <x-dashboard-header />

@@ -44,12 +44,13 @@
     @elseif($role === \App\Modules\Identity\Enums\Role::Admin)
         <a href="{{ route($role->value.'.home') }}" aria-label="{{ __('navigation.overview') }}" @if(request()->routeIs($role->value.'.home')) aria-current="page" @endif><x-registration-icon name="shield" /><span>{{ __('navigation.overview') }}</span></a>
         @can('access-admin-workspace')
-        <a href="{{ route('discovery.admin-reports') }}"><x-registration-icon name="shield" /><span>{{ __('search_profiles.report_queue') }}</span></a>
-        <a href="{{ route('identity-verification.queue') }}" aria-label="Identity review" @if(request()->routeIs('identity-verification.*')) aria-current="page" @endif><x-registration-icon name="shield" /><span>Identity review</span></a>
+        <a href="{{ route('discovery.admin-reports') }}" @if(request()->routeIs('discovery.admin-reports', 'discovery.admin-reports.*')) aria-current="page" @endif><x-registration-icon name="shield" /><span>{{ __('search_profiles.report_queue') }}</span></a>
+        @can('review-identity-verification')<a href="{{ route('identity-verification.queue') }}" aria-label="Identity review" @if(request()->routeIs('identity-verification.*')) aria-current="page" @endif><x-registration-icon name="shield" /><span>Identity review</span></a>@endcan
         @if(app()->environment(['local', 'testing']))<a href="{{ route('admin.photos.index') }}" @if(request()->routeIs('admin.photos.*')) aria-current="page" @endif><x-registration-icon name="person" /><span>Photo review</span></a>@endif
         @foreach(['admin.members' => ['family', 'admin.members'], 'admin.deletions' => ['mail', 'admin.deletions'], 'admin.audit' => ['lock', 'admin.audit']] as $routeName => [$icon, $label])
             <a href="{{ route($routeName) }}" aria-label="{{ __($label) }}" @if(request()->routeIs($routeName) || ($routeName === 'admin.members' && request()->routeIs('admin.member'))) aria-current="page" @endif><x-registration-icon :name="$icon" /><span>{{ __($label) }}</span></a>
         @endforeach
+        <a href="{{ route('admin.notifications') }}" @if(request()->routeIs('admin.notifications')) aria-current="page" @endif><x-registration-icon name="sidebar-bell" /><span>Notifications</span></a>
         @endcan
     @elseif($role === \App\Modules\Identity\Enums\Role::Agent)
         <a href="{{ route($role->value.'.home') }}" aria-label="{{ __('navigation.overview') }}" @if(request()->routeIs($role->value.'.home')) aria-current="page" @endif><x-registration-icon name="shield" /><span>{{ __('navigation.overview') }}</span></a>

@@ -5,8 +5,10 @@ return [
     'preview_enabled' => (bool) env('IDENTITY_PREVIEW_ENABLED', false),
     // Enable only after the public-account release checks have been completed.
     'accounts_enabled' => (bool) env('IDENTITY_ACCOUNTS_ENABLED', false),
-    // Production reviewer access requires explicit release enablement; admin MFA is deferred by the owner.
+    // Production reviewer access requires explicit release enablement.
     'production_admin_review_enabled' => (bool) env('IDENTITY_PRODUCTION_ADMIN_REVIEW_ENABLED', false),
+    // Production always requires MFA; this opts non-production environments into the same gate.
+    'admin_mfa_required' => (bool) env('IDENTITY_ADMIN_MFA_REQUIRED', false),
     'real_verification_enabled' => (bool) env('IDENTITY_REAL_VERIFICATION_ENABLED', false),
     // Separate opt-in for staging test submissions; this never enables production.
     'staging_verification_enabled' => (bool) env('IDENTITY_STAGING_VERIFICATION_ENABLED', false),

@@ -35,7 +35,9 @@ final class SyntheticMemberReportAdminController extends Controller
             $query->where('id', $data['reference']);
         }
 
-        return response()->view('discovery.admin-reports', ['reports' => $query->paginate(20)->withQueryString()])->header('Cache-Control', 'private, no-store');
+        $perPage = DB::table('admin_display_preferences')->where('user_id', $request->user()->id)->value('activity_per_page') ?? 20;
+
+        return response()->view('discovery.admin-reports', ['reports' => $query->paginate($perPage)->withQueryString()])->header('Cache-Control', 'private, no-store');
     }
 
     public function show(Request $request, int $id)

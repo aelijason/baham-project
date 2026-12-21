@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Identity\Http\Middleware\EnsureAccountAccess;
+use App\Modules\Identity\Http\Middleware\EnsureAdminMfa;
 use App\Modules\Identity\Http\Middleware\EnsureIdentityPreview;
 use App\Modules\Identity\Http\Middleware\EnsureMemberState;
 use App\Modules\Identity\Http\Middleware\EnsureRole;
@@ -18,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' => EnsureRole::class, 'identity.preview' => EnsureIdentityPreview::class, 'identity.account' => EnsureAccountAccess::class]);
-        $middleware->web(append: [SetLocale::class, AuthenticateSession::class, EnsureMemberState::class]);
+        $middleware->web(append: [SetLocale::class, AuthenticateSession::class, EnsureMemberState::class, EnsureAdminMfa::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn ($request) => route($request->user()->hasVerifiedEmail() ? $request->user()->role->value.'.home' : 'verification.notice'));
     })

@@ -5,6 +5,7 @@ namespace App\Modules\Identity\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Identity\Enums\Role;
+use App\Modules\Identity\Models\AdminMfa;
 use App\Modules\Identity\Models\MemberSecurity;
 use App\Modules\Identity\Support\MemberSecurityService;
 use App\Modules\Verification\SyntheticPreview;
@@ -44,11 +45,22 @@ class SessionController extends Controller
 
                 return false;
             }
+            if ($user->role === Role::Admin && AdminMfa::query()->where('user_id', $user->id)->whereNotNull('confirmed_at')->exists()) {
+                $challengeUser = $user;
+
+                return false;
+            }
 
             return true;
         }, $remember);
         if ($challengeUser) {
             $request->session()->regenerate();
+            if ($challengeUser->role === Role::Admin) {
+                $mfa = AdminMfa::query()->where('user_id', $challengeUser->id)->firstOrFail();
+                $request->session()->put('admin_mfa_pending', ['id' => $challengeUser->id, 'until' => now()->addMinutes(5)->timestamp, 'password' => hash('sha256', $challengeUser->password), 'version' => $mfa->auth_version, 'remember' => $remember]);
+
+                return to_route('admin.mfa.challenge');
+            }
             $request->session()->put('mfa_pending', ['id' => $challengeUser->id, 'until' => now()->addMinutes(5)->timestamp, 'password' => hash('sha256', $challengeUser->password), 'version' => $challengeUser->member_security_version, 'remember' => $remember]);
 
             return to_route('mfa.challenge');
