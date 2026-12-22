@@ -5,11 +5,13 @@ namespace App\Modules\Discovery;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Profiles\Models\MemberProfileDetails;
+use App\Modules\Profiles\Models\Profile;
 use App\Modules\Verification\ReviewBadge;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 /** Interest requests do not grant photo or contact access. */
@@ -18,6 +20,11 @@ final class SyntheticInterestController extends Controller
     public function store(Request $request, string $profileId, SyntheticCandidateResolver $resolver)
     {
         $request->validate(['confirm' => ['accepted']]);
+        $returnRoute = match ($request->query('from')) {
+            'recommendations' => 'member.recommended-matches',
+            'saved-profiles' => 'discovery.saved-profiles',
+            default => null,
+        };
         try {
             $resolver->withAccessibleCandidate($request->user(), $profileId, function (User $sender, User $recipient): void {
                 abort_unless(app(ProfileDiscoveryEligibility::class)->eligible($sender), 403);
@@ -33,34 +40,76 @@ final class SyntheticInterestController extends Controller
         } catch (QueryException $exception) {
             Log::warning('Interest request could not be saved.', ['exception' => get_class($exception)]);
 
+            if ($returnRoute) {
+                return to_route($returnRoute)->withErrors(['interest' => __('search_profiles.interaction_retry')]);
+            }
+
             return to_route('discovery.search.profile', $profileId)->withErrors(['interest' => __('search_profiles.interaction_retry')]);
         }
 
-        return to_route('discovery.interests')->with('toast', __('search_profiles.interest_sent'));
+        return to_route($returnRoute ?? 'discovery.interests')->with('toast', __('search_profiles.interest_sent'));
     }
 
-    public function index(Request $request)
+    public function index(Request $request, SyntheticSearchAccess $access, ProfileSearchIndex $index, SyntheticProfileSearch $search)
     {
-        abort_unless(app(SyntheticSearchAccess::class)->viewerAllowed($request->user()), 403);
         $viewer = $request->user();
-        $rows = DB::table('member_interest_requests')->where(fn ($q) => $q->where('sender_id', $viewer->id)->orWhere('recipient_id', $viewer->id))->orderByDesc('id')->paginate(20);
-        $rows->setCollection($rows->getCollection()->map(function ($row) use ($viewer): array {
-            $outgoing = (int) $row->sender_id === (int) $viewer->id;
-            $other = User::query()->find($outgoing ? $row->recipient_id : $row->sender_id);
-            $accessible = $other && app(SyntheticSearchAccess::class)->candidateAllowed($viewer, $other);
-            $projection = $accessible ? DB::table('profile_search_index')->where('user_id', $other->id)->first() : null;
-            $accessible = $projection && app(ProfileSearchIndex::class)->isCurrent($other, $projection);
+        abort_unless($access->viewerAllowed($viewer), 403);
+        $filters = $this->listFilters($request);
+        if (! $request->routeIs('discovery.interests')) {
+            return to_route('discovery.interests', $filters)->header('Cache-Control', 'private, no-store');
+        }
 
-            return ['id' => $row->id, 'outgoing' => $outgoing, 'status' => $row->status, 'profile_id' => $accessible ? app(SyntheticProfileSearch::class)->publicId($other) : null];
-        }));
+        $direction = $filters['direction'] ?? 'all';
+        $status = $filters['status'] ?? 'all';
+        $viewData = compact('filters', 'direction', 'status');
+        try {
+            $query = DB::table('member_interest_requests');
+            match ($direction) {
+                'received' => $query->where('recipient_id', $viewer->id),
+                'sent' => $query->where('sender_id', $viewer->id),
+                default => $query->where(fn ($pair) => $pair->where('sender_id', $viewer->id)->orWhere('recipient_id', $viewer->id)),
+            };
+            if ($status !== 'all') {
+                $query->where('status', $status);
+            }
+            $rows = $query->orderByDesc('id')->paginate(20, ['*'], 'page', (int) ($filters['page'] ?? 1));
+            if ($rows->currentPage() > $rows->lastPage()) {
+                return to_route('discovery.interests', array_replace($filters, ['page' => $rows->lastPage()]))
+                    ->header('Cache-Control', 'private, no-store');
+            }
+            $rows->appends($filters);
+            $rows->through(function ($row) use ($viewer, $access, $index, $search): array {
+                $outgoing = (int) $row->sender_id === (int) $viewer->id;
+                $other = User::query()->find($outgoing ? $row->recipient_id : $row->sender_id);
+                $item = ['id' => $row->id, 'outgoing' => $outgoing, 'status' => $row->status,
+                    'created_at' => $row->created_at, 'profile_id' => null, 'name' => null];
+                if (! $other || ! $access->candidateAllowed($viewer, $other)) {
+                    return $item;
+                }
+                $projection = DB::table('profile_search_index')->where('user_id', $other->id)->first();
+                $profile = Profile::query()->where('user_id', $other->id)->first();
+                $details = MemberProfileDetails::query()->where('user_id', $other->id)->first();
+                if ($projection && $profile && $index->matchesSources($other, $projection, $profile, $details)) {
+                    $item['profile_id'] = $search->publicId($other);
+                    $item['name'] = $search->displayName($other, $profile, $details);
+                }
 
-        return response()->view('discovery.interests', ['requests' => $rows])->header('Cache-Control', 'private, no-store');
+                return $item;
+            });
+        } catch (QueryException $exception) {
+            Log::warning('Interest requests could not be loaded.', ['exception' => get_class($exception)]);
+
+            return response()->view('discovery.interests', $viewData + ['requests' => null], 503)->header('Cache-Control', 'private, no-store');
+        }
+
+        return response()->view('discovery.interests', $viewData + ['requests' => $rows])->header('Cache-Control', 'private, no-store');
     }
 
     public function update(Request $request, int $id)
     {
         abort_unless(app(SyntheticSearchAccess::class)->viewerAllowed($request->user()), 403);
         $data = $request->validate(['action' => ['required', Rule::in(['accept', 'decline', 'withdraw'])]]);
+        $filters = $this->listFilters($request);
         try {
             DB::transaction(function () use ($request, $id, $data): void {
                 $initial = DB::table('member_interest_requests')->where('id', $id)
@@ -87,9 +136,18 @@ final class SyntheticInterestController extends Controller
         } catch (QueryException $exception) {
             Log::warning('Interest request could not be updated.', ['exception' => get_class($exception)]);
 
-            return to_route('discovery.interests')->withErrors(['interest' => __('search_profiles.interaction_retry')]);
+            return to_route('discovery.interests', $filters)->withErrors(['interest' => __('search_profiles.interaction_retry')]);
         }
 
-        return to_route('discovery.interests')->with('toast', __('search_profiles.interest_updated'));
+        return to_route('discovery.interests', $filters)->with('toast', __('search_profiles.interest_updated'));
+    }
+
+    private function listFilters(Request $request): array
+    {
+        return Validator::make($request->query(), [
+            'direction' => ['sometimes', 'required', Rule::in(['all', 'received', 'sent'])],
+            'status' => ['sometimes', 'required', Rule::in(['all', 'pending', 'accepted', 'declined', 'withdrawn'])],
+            'page' => ['sometimes', 'required', 'integer', 'min:1'],
+        ])->validate();
     }
 }

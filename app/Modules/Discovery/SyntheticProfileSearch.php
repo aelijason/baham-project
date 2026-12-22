@@ -10,6 +10,7 @@ use App\Modules\Profiles\ProfileFields;
 use App\Modules\Verification\ReviewBadge;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -37,6 +38,19 @@ final class SyntheticProfileSearch
         app(ProfileSearchIndex::class)->refreshStale();
 
         return $this->searchValidated($viewer, $data);
+    }
+
+    /** Authorize the targets on one bookmark page using the same projection as Search Profiles. */
+    public function savedCards(User $viewer, array $targetIds): Collection
+    {
+        abort_unless(app(SyntheticSearchAccess::class)->viewerAllowed($viewer), 403);
+        if ($targetIds === []) {
+            return collect();
+        }
+
+        app(ProfileSearchIndex::class)->refreshStale($targetIds);
+
+        return $this->searchValidated($viewer, ['per_page' => count($targetIds)], $targetIds)->getCollection();
     }
 
     public function validatedFilters(array $input): array
@@ -83,14 +97,18 @@ final class SyntheticProfileSearch
         return $data;
     }
 
-    private function searchValidated(User $viewer, array $data): LengthAwarePaginator
+    private function searchValidated(User $viewer, array $data, ?array $targetIds = null): LengthAwarePaginator
     {
-        return DB::transaction(function () use ($viewer, $data): LengthAwarePaginator {
+        return DB::transaction(function () use ($viewer, $data, $targetIds): LengthAwarePaginator {
             $viewer = User::query()->whereKey($viewer->id)->lockForUpdate()->firstOrFail();
             abort_unless(app(SyntheticSearchAccess::class)->viewerAllowed($viewer), 403);
             $source = DB::table('profile_search_index as i')->join('users as u', 'u.id', '=', 'i.user_id')
                 ->where('i.age_as_of', CarbonImmutable::today('Asia/Karachi')->toDateString())
                 ->select('i.*');
+            if ($targetIds !== null) {
+                $source->whereIn('i.user_id', $targetIds)
+                    ->whereIn('i.user_id', DB::table('member_saved_profiles')->where('user_id', $viewer->id)->select('target_id'));
+            }
             foreach (['gender', 'marital_status', 'country', 'city', 'education', 'profession', 'employment_status', 'religion', 'sect'] as $field) {
                 $choices = $data[$field.'_values'] ?? [];
                 if (filled($data[$field] ?? null)) {
@@ -170,15 +188,7 @@ final class SyntheticProfileSearch
                     }
                     $allowed[] = $candidate->id;
                     $id = $this->publicId($candidate);
-                    $visibility = data_get($detail?->data, 'privacy.display_name_visibility');
-                    $name = match ($visibility) {
-                        'Display name' => $profile->display_name,
-                        'First name' => explode(' ', trim((string) $profile->display_name))[0],
-                        default => $id,
-                    };
-                    if ($name !== $id && (mb_strtolower(trim((string) $name)) === mb_strtolower(trim((string) $candidate->name)) || ! $this->safeDisplayName((string) $name))) {
-                        $name = $id;
-                    }
+                    $name = $this->displayName($candidate, $profile, $detail) ?? $id;
                     $interestPermission = data_get($detail?->data, 'privacy.interests_from');
                     $photoVisibility = data_get($detail?->data, 'privacy.photo_visibility', 'hidden');
                     $photoPermitted = $senderEligible && ($photoVisibility === 'approved' || ($photoVisibility === 'verified' && $senderReviewed));
@@ -200,19 +210,28 @@ final class SyntheticProfileSearch
             };
             $page = $query->orderBy('i.user_id')->paginate((int) ($data['per_page'] ?? 20), ['i.user_id'], 'page', (int) ($data['page'] ?? 1));
             // The cards were authorized from current source records in this transaction.
-            $page->setCollection($page->getCollection()->map(fn ($row): array => $cards[$row->user_id]));
+            $page->setCollection($targetIds === null
+                ? $page->getCollection()->map(fn ($row): array => $cards[$row->user_id])
+                : $page->getCollection()->mapWithKeys(fn ($row): array => [$row->user_id => $cards[$row->user_id]]));
 
             return $page;
         });
     }
 
-    private function safeDisplayName(string $display): bool
+    /** Return the safe label for a candidate whose current access has already been checked. */
+    public function displayName(User $candidate, Profile $profile, ?MemberProfileDetails $details): ?string
     {
-        $display = trim($display);
-        if ($display === '' || ! preg_match('/^[\p{L}\p{M}\s\x{0027}\x{2019}\-]+$/uD', $display)) {
-            return false;
+        $name = match (data_get($details?->data, 'privacy.display_name_visibility')) {
+            'Display name' => $profile->display_name,
+            'First name' => explode(' ', trim((string) $profile->display_name))[0],
+            default => null,
+        };
+        $display = trim((string) $name);
+        if ($display === '' || mb_strtolower($display) === mb_strtolower(trim((string) $candidate->name))
+            || ! preg_match('/^[\p{L}\p{M}\s\x{0027}\x{2019}\-]+$/uD', $display)) {
+            return null;
         }
 
-        return true;
+        return $name;
     }
 }

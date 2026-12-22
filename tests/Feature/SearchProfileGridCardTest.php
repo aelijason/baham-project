@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Modules\Discovery\ProfileSearchIndex;
+use App\Modules\Discovery\ProfileVisitReceipt;
 use App\Modules\Discovery\SyntheticProfileSearch;
 use App\Modules\Profiles\Models\MemberProfileDetails;
 use App\Modules\Profiles\Models\MemberProfilePhoto;
@@ -202,6 +203,39 @@ class SearchProfileGridCardTest extends TestCase
             ->assertDontSee(__('search_profiles.private_member_label'));
     }
 
+    public function test_search_card_confirms_an_interest_request_before_posting(): void
+    {
+        [$viewer] = $this->eligibleMember('Viewer Member');
+        [$candidate] = $this->eligibleMember('Candidate Member');
+        $interestUrl = route('discovery.interests.store', app(SyntheticProfileSearch::class)->publicId($candidate));
+        $searchUrl = route('discovery.search', ['gender' => 'female']);
+
+        $this->actingAs($viewer)->get($searchUrl)->assertOk()
+            ->assertSee('profile-search-card-interest', false)
+            ->assertSee('action="'.$interestUrl.'"', false)
+            ->assertSee('name="confirm" value="1" required', false);
+
+        $this->from($searchUrl)->post($interestUrl)->assertSessionHasErrors('confirm');
+        $this->assertDatabaseCount('member_interest_requests', 0);
+
+        $this->post($interestUrl, ['confirm' => '1'])->assertRedirectToRoute('discovery.interests');
+        $this->get($searchUrl)->assertOk()
+            ->assertSee(__('search_profiles.interest_pending'))
+            ->assertDontSee('action="'.$interestUrl.'"', false);
+    }
+
+    public function test_clearing_filter_chips_keeps_the_required_looking_for_selection(): void
+    {
+        [$viewer] = $this->eligibleMember('Viewer Member');
+
+        $this->actingAs($viewer)->get(route('discovery.search'))->assertOk()
+            ->assertDontSee(__('search_profiles.remove_filter', ['filter' => __('search_profiles.gender')]))
+            ->assertDontSee('profile-search-chip-clear', false);
+
+        $this->get(route('discovery.search', ['gender' => 'female', 'country' => 'PK', 'view' => 'list']))->assertOk()
+            ->assertSee('class="profile-search-chip profile-search-chip-clear" href="'.e(route('discovery.search', ['gender' => 'female', 'view' => 'list'])).'"', false);
+    }
+
     public function test_card_uses_only_actual_review_badges_and_exposes_save_state(): void
     {
         [$viewer] = $this->eligibleMember('Viewer Member');
@@ -213,6 +247,90 @@ class SearchProfileGridCardTest extends TestCase
         $response = $this->actingAs($viewer)->get(route('discovery.search', ['gender' => 'female']))
             ->assertOk()->assertSee(__('review_badge.id'))->assertSee('aria-pressed="false"', false);
         $this->assertSame(1, substr_count($response->getContent(), 'class="profile-search-review-badge"'));
+    }
+
+    public function test_recommendations_use_saved_preferences_and_exclude_blocked_members(): void
+    {
+        [$viewer] = $this->eligibleMember('Viewer Member');
+        [$candidate] = $this->eligibleMember('Candidate Legal Name', 'approved', 'Candidate Public Alias');
+        $url = route('member.recommended-matches');
+
+        $this->actingAs($viewer)->get(route('member.upcoming.recommended_matches'))->assertRedirect($url);
+        $this->get($url)->assertOk()->assertSee(__('recommended_matches.preferences_required'))
+            ->assertDontSee('Candidate Public Alias');
+
+        $details = MemberProfileDetails::query()->where('user_id', $viewer->id)->firstOrFail();
+        $details->forceFill(['data' => array_replace($details->data, ['partner' => ['looking_for' => 'bride', 'countries' => ['PK']]])])->save();
+        $profileId = app(SyntheticProfileSearch::class)->publicId($candidate);
+
+        $this->get($url)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertSee('Candidate Public Alias')
+            ->assertDontSee('Candidate Legal Name')
+            ->assertSee('profile-search-placeholder-lock', false)
+            ->assertSee(route('discovery.search.profile', ['profileId' => $profileId, 'from' => 'recommendations']), false);
+
+        DB::table('member_blocks')->insert(['blocker_id' => $candidate->id, 'blocked_id' => $viewer->id]);
+        $this->get($url)->assertOk()->assertSee(__('recommended_matches.empty_title'))
+            ->assertDontSee('Candidate Public Alias');
+    }
+
+    public function test_saved_profiles_are_owner_scoped_and_unavailable_bookmarks_stay_removable(): void
+    {
+        [$viewer] = $this->eligibleMember('Viewer Member');
+        [$candidate] = $this->eligibleMember('Candidate Legal Name', 'approved', 'Candidate Public Alias');
+        [$other] = $this->eligibleMember('Other Member');
+        $profileId = app(SyntheticProfileSearch::class)->publicId($candidate);
+        $url = route('discovery.saved-profiles', ['view' => 'list', 'sort' => 'oldest']);
+
+        $this->actingAs($viewer)->post(route('discovery.search.save', $profileId))->assertRedirect();
+        $bookmark = DB::table('member_saved_profiles')->where('user_id', $viewer->id)->value('id');
+        $remove = route('discovery.saved-profiles.destroy', ['bookmark' => $bookmark, 'view' => 'list', 'sort' => 'oldest']);
+        $this->get($url)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertSee('profile-search-results is-list', false)
+            ->assertSee('Candidate Public Alias')->assertDontSee('Candidate Legal Name')
+            ->assertSee('profile-search-placeholder-lock', false);
+
+        $this->actingAs($other)->get($url)->assertOk()->assertDontSee('Candidate Public Alias');
+        $this->delete($remove)->assertNotFound();
+        DB::table('member_blocks')->insert(['blocker_id' => $candidate->id, 'blocked_id' => $viewer->id]);
+
+        $this->actingAs($viewer)->get($url)->assertOk()->assertSee(__('saved_profiles.profile_unavailable'))
+            ->assertDontSee('Candidate Public Alias')->assertDontSee($profileId)
+            ->assertSee(e($remove), false);
+        $this->delete($remove)->assertRedirect($url);
+        $this->assertDatabaseMissing('member_saved_profiles', ['id' => $bookmark]);
+    }
+
+    public function test_profile_visitors_counts_only_explicit_authorized_visits_and_keeps_totals_owner_scoped(): void
+    {
+        [$viewer] = $this->eligibleMember('Viewer Member');
+        [$owner] = $this->eligibleMember('Profile Owner');
+        [$other] = $this->eligibleMember('Other Member');
+        $profileId = app(SyntheticProfileSearch::class)->publicId($owner);
+        $visitUrl = route('discovery.profile-visitors.store', $profileId);
+        $receipt = app(ProfileVisitReceipt::class)->issue($viewer, $profileId);
+        $data = ['confirm' => '1', 'visit_receipt' => $receipt];
+
+        $this->actingAs($viewer)->get(route('discovery.profile-visitors'))->assertOk()->assertSee(__('profile_visitors.disabled'));
+        $this->post($visitUrl, $data)->assertNotFound();
+        config(['discovery.profile_visits_enabled' => true]);
+        $this->get(route('discovery.search.profile', $profileId))->assertOk()->assertSee('name="visit_receipt"', false);
+        $this->assertDatabaseCount('member_profile_visits', 0);
+
+        $this->postJson($visitUrl, ['visit_receipt' => $receipt])->assertUnprocessable();
+        $this->actingAs($other)->postJson($visitUrl, $data)->assertUnprocessable();
+        $this->assertDatabaseCount('member_profile_visits', 0);
+
+        $this->actingAs($viewer)->post($visitUrl, $data)->assertRedirect();
+        $this->post($visitUrl, $data)->assertRedirect();
+        $this->assertDatabaseCount('member_profile_visits', 1);
+
+        $this->actingAs($owner)->get(route('discovery.profile-visitors'))->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertViewHas('counts', fn (object $counts): bool => (int) $counts->total === 1 && (int) $counts->recent === 1)
+            ->assertDontSee($viewer->name);
+        $this->actingAs($other)->get(route('discovery.profile-visitors'))->assertOk()
+            ->assertViewHas('counts', fn (object $counts): bool => (int) $counts->total === 0);
     }
 
     public function test_profile_details_render_a_photo_only_after_current_viewer_grant(): void

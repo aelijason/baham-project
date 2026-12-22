@@ -79,15 +79,18 @@ final class ProfileSearchIndex
     }
 
     /** Reconcile rows left stale when the daily scheduler did not run. */
-    public function refreshStale(): void
+    public function refreshStale(?array $memberIds = null): void
     {
         $today = CarbonImmutable::today('Asia/Karachi')->toDateString();
-        DB::table('profile_search_index')->where('age_as_of', '<>', $today)
-            ->orderBy('user_id')->chunkById(100, function ($rows): void {
-                foreach (User::query()->whereIn('id', $rows->pluck('user_id'))->get() as $member) {
-                    $this->refresh($member);
-                }
-            }, 'user_id');
+        $stale = DB::table('profile_search_index')->where('age_as_of', '<>', $today);
+        if ($memberIds !== null) {
+            $stale->whereIn('user_id', $memberIds);
+        }
+        $stale->orderBy('user_id')->chunkById(100, function ($rows): void {
+            foreach (User::query()->whereIn('id', $rows->pluck('user_id'))->get() as $member) {
+                $this->refresh($member);
+            }
+        }, 'user_id');
     }
 
     public function refresh(User $member): void

@@ -139,6 +139,7 @@ document.querySelectorAll('[data-age-range]').forEach(picker => {
         update(null, false);
         minSlider.value = '18';
         maxSlider.value = '80';
+        picker.dispatchEvent(new Event('input', { bubbles: true }));
     });
     apply.addEventListener('click', () => { picker.open = false; summary.focus(); });
 });
@@ -168,13 +169,13 @@ if (searchDrawer && searchDrawerTrigger && searchFormHome && searchFilterForm &&
         if (!mobileFilters.matches && searchDrawer.open) searchDrawer.close();
     };
     searchDrawerTrigger.addEventListener('click', () => {
-        searchDrawer.querySelector('[data-search-drawer-content]').append(searchFilterForm);
+        searchDrawer.querySelector('[data-search-drawer-content]').append(searchFormHome);
         searchDrawer.showModal();
         closeButton.focus();
     });
     closeButton.addEventListener('click', () => searchDrawer.close());
     searchDrawer.addEventListener('close', () => {
-        searchFormHome.append(searchFilterForm);
+        searchDrawer.before(searchFormHome);
         if (mobileFilters.matches) searchDrawerTrigger.focus();
     });
     mobileFilters.addEventListener('change', syncSearchDrawer);
@@ -320,7 +321,10 @@ for (const [index, details] of [...document.querySelectorAll('[data-enhance-dial
         event.preventDefault();
         body.append(...content);
         dialog.showModal();
-        (body.querySelector('input:not([type="hidden"]), select, textarea, button') || cancel).focus();
+        const initialFocus = details.hasAttribute('data-dialog-focus-cancel')
+            ? cancel
+            : body.querySelector('input:not([type="hidden"]), select, textarea, button') || cancel;
+        initialFocus.focus();
     });
     cancel.addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {

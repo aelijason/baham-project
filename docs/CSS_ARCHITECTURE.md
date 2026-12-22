@@ -23,6 +23,9 @@
 - Native modal dialogs use the shared viewport-centering rule near the end of `app.css`. The dashboard navigation drawer and Search Profiles filter drawer intentionally retain their edge-aligned layouts; nonmodal settings fallbacks remain in the page flow.
 - Keep component classes grouped near their component styles in the existing global stylesheet. The stylesheet is intentionally kept as one entry file; do not split it into many small files as a cosmetic cleanup.
 - Search Profiles filter form, compact result toolbar, removable filter chips, mobile drawer, and Advanced Filters styles use the `profile-search-*` selectors in `resources/css/app.css`. The newest advanced-panel overrides are at the stylesheet tail so their responsive and open/closed behavior takes precedence over earlier search-filter rules. Keep City and multi-country criteria in Advanced Filters; retain native query parameter names and externally associated sort/view controls when adjusting the layout.
+- Interest Requests uses the shared discovery tabs, pagination, buttons and confirmation dialogs. The adjacent `interest-request-*` rules control the request rows, status labels and wrapping action layout. The decline and withdraw dialogs initially focus Cancel.
+- Saved Profiles reuses discovery grid and list cards, pagination, and the shared confirmation dialog. Its `saved-profile-*` rules lay out sorting and the bookmark removal control, including the inline disclosure fallback.
+- Profile Visitors uses shared discovery headings and empty states with member dashboard cards for anonymous totals. The separate `profile-visit-form` rule lets the optional disclosure and action wrap on smaller screens.
 - Page-specific selectors are appropriate for genuinely different structure or behavior. Preserve specific camera/file, navigation, pagination, admin review and destructive-action treatment.
 
 ## Dynamic classes

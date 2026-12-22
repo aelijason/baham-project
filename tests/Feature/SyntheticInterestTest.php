@@ -100,6 +100,31 @@ class SyntheticInterestTest extends TestCase
         $this->assertDatabaseHas('member_interest_requests', ['id' => $id, 'status' => 'withdrawn']);
     }
 
+    public function test_request_filters_are_scoped_and_unavailable_profiles_lose_their_actions(): void
+    {
+        $viewer = $this->ready('viewer@example.test');
+        $sender = $this->ready('sender@example.test');
+        $recipient = $this->ready('recipient@example.test');
+        $search = app(SyntheticProfileSearch::class);
+        $sentId = $search->publicId($recipient);
+        $receivedId = $search->publicId($sender);
+
+        $this->actingAs($sender)->post(route('discovery.interests.store', $search->publicId($viewer)), ['confirm' => 1])->assertRedirect();
+        $this->actingAs($viewer)->post(route('discovery.interests.store', $sentId), ['confirm' => 1])->assertRedirect();
+
+        $sent = route('discovery.interests', ['direction' => 'sent', 'status' => 'pending']);
+        $received = route('discovery.interests', ['direction' => 'received', 'status' => 'pending']);
+        $this->get($sent)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertSee($sentId)->assertDontSee($receivedId)->assertSee(__('search_profiles.withdraw'));
+        $this->get($received)->assertOk()->assertSee($receivedId)->assertDontSee($sentId)->assertSee(__('search_profiles.accept'));
+        $this->get(route('discovery.interests', ['direction' => 'received', 'status' => 'accepted']))
+            ->assertOk()->assertDontSee($receivedId);
+
+        app(MemberBlocks::class)->block($sender, $viewer);
+        $this->get($received)->assertOk()->assertDontSee($receivedId)
+            ->assertSee(__('search_profiles.profile_unavailable'))->assertDontSee('name="action" value="accept"', false);
+    }
+
     public function test_reviewed_only_recipient_requires_an_active_review(): void
     {
         $sender = $this->ready('sender@example.test');
