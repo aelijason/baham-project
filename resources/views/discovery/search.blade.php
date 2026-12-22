@@ -7,10 +7,9 @@
         <header class="profile-search-heading"><span class="profile-search-emblem"><x-profile-icon name="users-round" /></span><div><p class="eyebrow">{{ __('search_profiles.eyebrow') }}</p><h1>{{ __('search_profiles.title') }}</h1><p>{{ __('search_profiles.intro') }}</p></div></header>
         <x-discovery-eligibility-card :reasons="$discoveryReasons" :missing-profile-fields="$missingProfileFields" :pending-photo-review="$pendingPhotoReview" :rejected-photo-reason="$rejectedPhotoReason" />
         <div class="profile-search-loading" role="status" aria-live="polite" hidden data-search-loading><span>{{ __('search_profiles.loading') }}</span><div class="profile-search-skeletons" aria-hidden="true"><span></span><span></span><span></span></div></div>
-        @php($filterCount = collect(['profile_id', 'gender', 'age_min', 'age_max', 'height_min', 'height_max', 'country', 'residence_country', 'city', 'marital_status', 'education', 'profession', 'employment_status', 'religion', 'sect', 'ethnicity_values', 'country_values', 'marital_status_values', 'education_values', 'profession_values', 'employment_status_values', 'religion_values', 'sect_values', 'review_status', 'children_status', 'accept_children', 'accept_overseas'])->sum(fn ($key) => is_array($filters[$key] ?? null) ? count($filters[$key]) : (filled($filters[$key] ?? null) ? 1 : 0)))
-        <button type="button" class="profile-search-drawer-trigger baham-interactive" data-search-drawer-open hidden aria-haspopup="dialog" aria-controls="search-filter-drawer">{{ __('search_profiles.filters') }} @if($filterCount)<span>{{ $filterCount }}</span>@endif</button>
-        @php($activeKeys = ['profile_id', 'gender', 'height_min', 'height_max', 'residence_country', 'review_status', 'children_status', 'accept_children', 'accept_overseas'])
-        @php($savedFilterKeys = array_merge($activeKeys, ['age_min', 'age_max', 'country', 'city', 'marital_status', 'education', 'profession', 'employment_status', 'religion', 'sect']))
+        <button type="button" class="profile-search-drawer-trigger baham-interactive" data-search-drawer-open hidden aria-haspopup="dialog" aria-controls="search-filter-drawer">{{ __('search_profiles.filters') }}</button>
+        @php($activeKeys = ['profile_id', 'height_min', 'height_max', 'residence_country', 'review_status', 'children_status', 'accept_children', 'accept_overseas'])
+        @php($savedFilterKeys = array_merge($activeKeys, ['gender', 'age_min', 'age_max', 'country', 'city', 'marital_status', 'education', 'profession', 'employment_status', 'religion', 'sect']))
         @php($multiKeys = ['country', 'marital_status', 'education', 'profession', 'employment_status', 'religion', 'sect', 'ethnicity'])
         <div data-search-form-home class="profile-search-filter-container">
         <form id="profile-search-filter-form" class="profile-search-filters" method="get" action="{{ route('discovery.search') }}" data-search-filter-form>
@@ -21,7 +20,7 @@
             <div class="profile-search-filter-heading">
                 <nav class="profile-search-tabs" aria-label="{{ __('search_profiles.search_tools') }}">
                     <a @class(['is-active' => ! request()->boolean('advanced')]) href="#profile-search-filter-form" data-basic-search-tab @if(! request()->boolean('advanced')) aria-current="true" @endif><x-registration-icon name="sidebar-sliders-horizontal" />{{ __('search_profiles.filter_profiles') }}</a>
-                    <a @class(['is-active' => request()->boolean('advanced')]) href="#profile-search-advanced" data-open-search-advanced aria-controls="profile-search-advanced" aria-expanded="{{ request()->boolean('advanced') ? 'true' : 'false' }}"><x-registration-icon name="sidebar-sliders-horizontal" />{{ __('search_profiles.advanced') }} @if($filterCount)<span class="profile-search-filter-count">{{ $filterCount }}</span>@endif</a>
+                    <a @class(['is-active' => request()->boolean('advanced')]) href="#profile-search-advanced" data-open-search-advanced aria-controls="profile-search-advanced" aria-expanded="{{ request()->boolean('advanced') ? 'true' : 'false' }}"><x-registration-icon name="sidebar-sliders-horizontal" />{{ __('search_profiles.advanced') }} <span class="profile-search-filter-count" data-advanced-count hidden></span></a>
                     <a href="{{ route('discovery.saved-searches') }}"><x-profile-icon name="book-marked" />{{ __('search_profiles.saved_searches') }}</a>
                 </nav>
                 <div class="profile-search-filter-header-actions">
@@ -67,7 +66,7 @@
         @php($hasSearchRefinements = collect($filters)->except(['gender', 'sort', 'view', 'per_page', 'page', 'advanced', 'edit_saved', 'apply_filters', 'preview_count'])->contains(fn ($value) => filled($value)))
         <div @class(['profile-search-chips', 'is-empty' => ! $hasActiveFilters]) aria-label="{{ __('search_profiles.applied') }}">
             @if($hasActiveFilters)<strong>{{ __('search_profiles.applied') }}</strong>@endif
-            @if($hasActiveFilters)<a class="profile-search-chip profile-search-chip-clear" href="{{ route('discovery.search', collect($filters)->only(['sort', 'view', 'per_page'])->all()) }}">{{ __('search_profiles.clear_all') }}</a>@endif
+            @if($hasActiveFilters)<a class="profile-search-chip profile-search-chip-clear" href="{{ route('discovery.search', collect($filters)->only(['gender', 'sort', 'view', 'per_page'])->all()) }}">{{ __('search_profiles.clear_all') }}</a>@endif
             @if(filled($filters['age_min'] ?? null) || filled($filters['age_max'] ?? null))<a class="profile-search-chip" href="{{ route('discovery.search', collect($filters)->except(['age_min', 'age_max', 'page'])->all()) }}" aria-label="{{ __('search_profiles.remove_filter', ['filter' => __('search_profiles.age_range')]) }}">{{ __('search_profiles.age_range') }}: {{ $filters['age_min'] ?? '18' }}–{{ $filters['age_max'] ?? '80' }} {{ __('search_profiles.years') }} <span aria-hidden="true">&times;</span></a>@endif
             @if(filled($filters['city'] ?? null))<a class="profile-search-chip" href="{{ route('discovery.search', collect($filters)->except(['city', 'page'])->all()) }}" aria-label="{{ __('search_profiles.remove_filter', ['filter' => __('search_profiles.city')]) }}">{{ __('search_profiles.city') }}: {{ $searchLabels->value('city', $filters['city']) }} <span aria-hidden="true">&times;</span></a>@endif
             @foreach($multiKeys as $key)@php($selectedValues = array_values(array_unique(array_merge((array) ($filters[$key.'_values'] ?? []), filled($filters[$key] ?? null) ? [$filters[$key]] : [])))) @foreach($selectedValues as $value)@php($remaining = array_values(array_filter((array) ($filters[$key.'_values'] ?? []), fn ($item) => $item !== $value)))<a class="profile-search-chip" href="{{ route('discovery.search', array_merge(collect($filters)->except([$key, $key.'_values', 'page'])->all(), $remaining ? [$key.'_values' => $remaining] : [])) }}" aria-label="{{ __('search_profiles.remove_filter', ['filter' => __('search_profiles.'.$key).': '.$searchLabels->value($key, $value)]) }}">{{ __('search_profiles.'.$key) }}: {{ $searchLabels->value($key, $value) }} <span aria-hidden="true">&times;</span></a>@endforeach @endforeach
@@ -89,58 +88,12 @@
             <div @class(['profile-search-results', 'is-list' => ($filters['view'] ?? 'grid') === 'list'])>
                 @foreach($results as $result)
                     @php($profileUrl = route('discovery.search.profile', ['profileId' => $result['id'], 'return_query' => request()->getQueryString()]))
-                    <article class="profile-search-card">
-                        <div class="profile-search-card-media">
-                            @if($result['photo_id'])
-                                <img src="{{ route('discovery.photos.image', ['profileId' => $result['id'], 'photo' => $result['photo_id']]) }}" alt="{{ __('search_profiles.authorized_photo') }}" loading="lazy" width="640" height="480">
-                            @else
-                                <div class="profile-search-placeholder" aria-label="{{ __('search_profiles.photo_private') }}">
-                                    <x-profile-icon name="user-round" />
-                                    <span class="profile-search-placeholder-lock"><x-profile-icon name="lock" /></span>
-                                    <span class="sr-only">{{ __('search_profiles.photo_private') }}</span>
-                                </div>
-                            @endif
-                        </div>
-                        <div class="profile-search-card-body">
-                            <h2>{{ $result['name'] === $result['id'] ? __('search_profiles.private_member_label') : $result['name'] }}<span> · {{ $result['age'] }} {{ __('search_profiles.years') }}</span></h2>
-                            @if($result['city'] || $result['country'])<p class="profile-search-card-location"><x-profile-icon name="map-pin" />{{ $result['city'] ? $searchLabels->value('city', $result['city']).($result['country'] ? ', ' : '') : '' }}{{ $searchLabels->value('country', $result['country']) }}</p>@endif
-                            @if($result['review_badge'])<span class="profile-search-review-badge" title="{{ __('review_badge.'.$result['review_badge'].'_help') }}"><x-profile-icon name="badge-check" />{{ __('review_badge.'.$result['review_badge']) }}</span>@endif
-                            @if($result['education'])<p class="profile-search-card-detail"><x-profile-icon name="graduation-cap" />{{ $searchLabels->value('education', $result['education']) }}</p>@endif
-                            @if($result['profession'])<p class="profile-search-card-detail"><x-profile-icon name="briefcase-business" />{{ $searchLabels->value('profession', $result['profession']) }}</p>@endif
-                            @if($result['marital_status'])<p class="profile-search-card-detail"><x-profile-icon name="heart" />{{ $searchLabels->value('marital_status', $result['marital_status']) }}</p>@endif
-                            @if($result['height'])<p class="profile-search-card-detail"><x-profile-icon name="ruler" />{{ $searchLabels->value('height_max', $result['height']) }}</p>@endif
-                        </div>
-                        <div class="profile-search-card-actions">
-                            <x-button variant="secondary" size="sm" :href="$profileUrl" class="profile-search-card-view">{{ __('search_profiles.view_profile') }}</x-button>
-                            <form method="post" action="{{ route($result['saved'] ? 'discovery.search.unsave' : 'discovery.search.save', $result['id']) }}">@csrf @if($result['saved'])@method('DELETE')@endif
-                            <x-button variant="secondary" size="sm" type="submit" class="profile-search-card-save" aria-pressed="{{ $result['saved'] ? 'true' : 'false' }}" aria-label="{{ __('search_profiles.'.($result['saved'] ? 'unsave_profile' : 'save_profile')) }}" title="{{ __('search_profiles.'.($result['saved'] ? 'unsave_profile' : 'save_profile')) }}"><x-registration-icon name="sidebar-bookmark" /></x-button>
-                            </form>
-                            @if($result['can_send_interest'] && ! $result['interest_status'])
-                                <x-button variant="gold" size="sm" :href="$profileUrl" class="profile-search-card-interest"><x-registration-icon name="send" />{{ __('search_profiles.send_interest') }}</x-button>
-                            @elseif($result['interest_status'])
-                                <span class="profile-search-card-status">{{ __('search_profiles.interest_'.$result['interest_status']) }}</span>
-                            @else
-                                <span class="profile-search-card-status" aria-label="{{ __('search_profiles.interest_unavailable') }}" title="{{ __('search_profiles.interest_unavailable') }}">{{ __('search_profiles.interest_unavailable_short') }}</span>
-                            @endif
-                        </div>
-                    </article>
+                    <x-discovery-profile-card :result="$result" :profile-url="$profileUrl" />
                 @endforeach
             </div>
             <div class="profile-search-pagination-footer">
                 <p class="profile-search-range-summary">{{ __('search_profiles.showing_results', ['from' => $results->firstItem(), 'to' => $results->lastItem(), 'total' => $results->total()]) }}</p>
-                <nav class="profile-search-pagination" aria-label="{{ __('search_profiles.title') }}" data-search-pagination>
-                    @if($results->onFirstPage())<span class="is-disabled" aria-disabled="true" aria-label="{{ __('discovery.previous') }}">&lsaquo;</span>@else<a href="{{ $results->previousPageUrl() }}" aria-label="{{ __('discovery.previous') }}">&lsaquo;</a>@endif
-                    @php($pageWindow = Illuminate\Pagination\UrlWindow::make($results->onEachSide(2)))
-                    @php($lastDisplayedPage = null)
-                    @foreach(['first', 'slider', 'last'] as $windowName)
-                        @foreach(($pageWindow[$windowName] ?? []) as $pageNumber => $url)
-                            @if($lastDisplayedPage !== null && $pageNumber > $lastDisplayedPage + 1)<span class="pagination-ellipsis" aria-hidden="true">&hellip;</span>@endif
-                            @if($pageNumber === $results->currentPage())<span class="is-current" aria-current="page" aria-label="{{ __('discovery.page', ['current' => $pageNumber, 'last' => $results->lastPage()]) }}">{{ $pageNumber }}</span>@else<a href="{{ $url }}" aria-label="{{ __('discovery.page', ['current' => $pageNumber, 'last' => $results->lastPage()]) }}">{{ $pageNumber }}</a>@endif
-                            @php($lastDisplayedPage = $pageNumber)
-                        @endforeach
-                    @endforeach
-                    @if($results->hasMorePages())<a href="{{ $results->nextPageUrl() }}" aria-label="{{ __('discovery.next') }}">&rsaquo;</a>@else<span class="is-disabled" aria-disabled="true" aria-label="{{ __('discovery.next') }}">&rsaquo;</span>@endif
-                </nav>
+                <x-discovery-pagination :results="$results" :label="__('search_profiles.title')" data-search-pagination />
                 <label class="profile-search-page-size">{{ __('search_profiles.show_per_page') }}<select form="profile-search-filter-form" name="per_page">@foreach([10, 20, 30, 40] as $pageSize)<option value="{{ $pageSize }}" @selected((int) ($filters['per_page'] ?? 20) === $pageSize)>{{ $pageSize }}</option>@endforeach</select></label>
             </div>
         @endif

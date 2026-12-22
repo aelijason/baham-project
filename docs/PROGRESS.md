@@ -1,5 +1,54 @@
 # Daily progress
 
+## 2026-12-21 — Unlocked Contacts, GitHub issue #7
+
+- Implemented the read-only member page at `/member/unlocked-contacts` with English and Urdu copy, sidebar and language-switch integration, and a redirect from the old placeholder. It explains the approved identity, verified phone, both-payment, and separate member-consent requirements. The page links to Identity Verification and, for eligible viewers, Interest Requests.
+- Contact disclosure remains deferred as recorded in MASTER.md. The page shows the current unavailable state and does not consume preview fixtures, look up another member's contact details, or add payment or consent actions.
+- Added source coverage for membership boundaries, the redirect, private caching, language switching, and contact data exclusion. At the owner's request, no server, tests, lint, migrations, or asset build ran.
+- Blocked: Windows Chrome automation still could not open the private issue reference. The page uses Baham's shared discovery and dashboard components. Exact mockup comparison and owner review remain pending.
+
+## 2026-12-21 — Profile Visitors, GitHub issue #6
+
+- Implemented the member page at `/member/profile-visitors` with English/Urdu copy, anonymous total and seven-day counts, and disabled, empty, and retry states. It includes a default-off local/testing workflow for explicitly counted visits and an additive migration. Viewing a profile by itself performs no visit write. The counted-visit table stores no visitor identifiers, and current eligibility and blocking are checked before a visit can be counted.
+- Added source coverage for disabled behavior, explicit confirmation, receipt reuse and owner-only totals. At the owner's request, the server stayed off and no tests, migrations, lint or build ran.
+- Deferred retention policy approval, live recording, visitor identities, and membership entitlements. Windows Chrome automation failed before opening issue #6, so the page uses shared Baham components pending comparison with the private mockups. Later pages await owner approval.
+
+## 2026-12-21 — Saved Profiles, GitHub issue #5
+
+- Implemented the member page at `/member/saved-profiles` with grid and list views, date saved, sorting, pagination, and English/Urdu copy. The sidebar and old placeholder URL lead to the new page. It uses the existing bookmark table and authorized discovery cards. Out-of-scope or blocked profiles show a neutral unavailable state with no candidate identifier. The owner can still remove the bookmark by its own row ID after confirmation.
+- Added source coverage for ownership, privacy changes, removal and the sidebar route. At the owner's request, no server, tests, lint or asset build were run.
+- Blocked: Windows Chrome automation failed to start even after restarting its tool session. The page uses the existing Baham discovery design. Comparison with the private issue #5 mockups and owner acceptance remain pending. Profile Visitors (#6) awaits approval.
+
+## 2026-12-21 — Interest Requests, GitHub issue #4
+
+- Implemented the member page at `/member/interest-requests` with All, Received and Sent views, status filters, request dates, pagination, and English/Urdu copy. The earlier URLs redirect to the page. Existing accept, decline and withdraw actions have confirmation dialogs and return to the filtered list. Eligible profile links use current visibility and bidirectional block checks and show only a permitted alias or neutral label. Accepted interest continues to record the existing request state; contact and photo access use their separate workflows.
+- Added source coverage for direction and status filters, private responses and blocked profiles. At the owner's request, the local server stayed off and no tests, lint or build ran.
+- Blocked: Windows Chrome automation failed again before opening the private issue. The supplied link pointed to Recommended Matches (#3). The Interest Requests layout uses the shared Baham design, with issue #4 mockup comparison and owner acceptance pending. Saved Profiles (#5) awaits approval.
+
+## 2026-12-21 — Recommended Matches, GitHub issue #3
+
+- Implemented an English/Urdu member page at `/member/recommended-matches` and linked it from the dashboard sidebar. Existing placeholder links redirect to the page. Recommendations use the same saved-preference mapping, eligibility, visibility, blocking, and photo rules as Search Profiles. Shared cards and pagination show the authorized results and existing save and interest actions. The page includes states for missing preferences, no results, and temporarily unavailable results.
+- Deferred weighted compatibility scores and membership priority. MASTER.md requires owner approval for real-member scoring, while the documented approval applies to synthetic preview fixtures only. The new page uses saved preference filters and the existing default search ordering.
+- Added source coverage for preference-based results, the old route redirect, hidden identity data, and bidirectional blocking. At the owner's request, no server, tests, lint, or asset build were run. Authenticated and responsive acceptance remain pending.
+- Blocked: Windows Chrome automation could not start on repeated attempts, so the private issue #3 reference was unavailable. The page uses Baham's current discovery design components. Visual alignment to the issue reference and owner approval remain pending before Interest Requests (#4).
+
+## 2026-12-19 — Search Profiles, GitHub issue #2
+
+- Implemented: Search results cards open the same interest confirmation used on the detail page, including the existing server-side confirmation and access rules. The mobile filter drawer now includes Apply My Preferences and Save Search. The advanced badge counts advanced choices, the basic age reset updates the advanced range, and clearing applied filters preserves the required Bride or Groom selection.
+- Verified: Docker PHP 8.4.29. The focused Search Profiles, eligibility, search-index, saved-search, photo-access and interest run passed 54 tests and 895 assertions. `docker compose run --rm app test` passed 487 tests and 6,483 assertions. Targeted Pint and `node --check` on both changed scripts passed. `npm run build` passed with existing warnings for public image paths resolved at runtime.
+- Pending: Authenticated desktop, mobile and Urdu RTL visual acceptance. Chrome showed Access unavailable after a refresh, and the local sign-in page was left open for the owner. GitHub issue #2's primary search and advanced filter mockups informed the local changes. Their example photos, counts and badges remain subject to the existing eligibility and disclosure rules. No push or pull request was made. Recommended Matches and later sections await owner approval of Search Profiles.
+
+## 2026-12-19 — Docker signup email fix
+
+- Fixed the Docker entrypoint's SMTP configuration. An exported empty `MAIL_URL` caused Laravel to replace the Mailpit SMTP transport with an unsupported empty transport. Registration saved the account before attempting delivery. The database still contained one unverified account with no verification challenge. Rebuilt and restarted the app container with the existing volumes.
+- Verified: `docker compose up -d --build app` succeeded. A synthetic verification notification sent by Laravel appeared in Mailpit without creating a test account. `docker compose run --rm app php artisan test --compact --filter 'AuthenticationTest|EmailVerificationCodeTest'` passed 45 tests and 361 assertions. The existing signup can be completed through sign-in and Resend OTP with the account holder's credentials.
+
+## 2026-12-19 — Local Docker setup
+
+- Running: `docker compose build`, `docker compose run --rm app setup`, and `docker compose up -d` succeeded. Setup installed the locked Composer and npm dependencies, ran the migrations in a fresh SQLite volume, and built the Vite assets. Laravel is at `http://127.0.0.1:18000`, Vite at `http://127.0.0.1:15173`, and Mailpit at `http://127.0.0.1:18025`. No existing member database, credentials, or uploads were imported.
+- Verified: `docker compose run --rm --entrypoint php app -v` reported PHP 8.4.29. `docker compose run --rm app php artisan migrate:status --no-ansi` showed every migration as run. Local GET requests returned HTTP 200 for the homepage, `/up`, login, registration, the homepage hero image, Vite client and stylesheet, and Mailpit. `docker compose run --rm app test` passed 485 tests and 6,466 assertions. `docker compose exec -T vite node --test tests/js/capture-engine.test.js tests/js/capture-logic.test.js` passed all four tests.
+- Open documentation conflict: `scripts/php.cmd -v` could not find the Windows runtime in this checkout. The documented Docker workflow used the verified container PHP 8.4 binary. `AGENTS.md` still states the Windows wrapper requirement without a container exception. Authenticated browser acceptance and launch review remain pending.
+
 ## 2026-12-17 — Private GitHub CI investigation and proposed security update
 - Confirmed repository `aelijason/baham-project` is private, default branch `main`, and `main` was not protected at inspection. The initial GitHub Actions run `50008125062` failed at `composer audit`; subsequent checks were skipped. GitHub account plan was not returned, so private branch-protection availability is not confirmed.
 - Prepared a local, unpushed lockfile update for nine compatible dependency packages. In an isolated Docker copy, `composer audit` found no security advisories after the update. Updated two obsolete search-test expectations for the existing 80-year filter limit and privacy-safe profile display without changing application behavior. Corrected Docker's GD build to include SQLite and WebP support; the first full container run exposed missing WebP and the affected photo tests passed after the correction.

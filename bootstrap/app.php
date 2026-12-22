@@ -23,5 +23,5 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn ($request) => route($request->user()->hasVerifiedEmail() ? $request->user()->role->value.'.home' : 'verification.notice'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['token', 'reset_token', 'birth_date', 'code', 'current_password', 'mfa_code', 'recovery_code', 'home_address']);
+        $exceptions->dontFlash(['token', 'reset_token', 'birth_date', 'code', 'current_password', 'mfa_code', 'recovery_code', 'home_address', 'visit_receipt']);
     })->create();

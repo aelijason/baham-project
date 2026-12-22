@@ -141,7 +141,9 @@ class RoleBoundariesTest extends TestCase
         $expected[] = 'member/blocked-members/{id}';
         $expected[] = 'member/search-profiles/{profileId}/save';
         $expected[] = 'member/search-profiles/{profileId}/save';
+        $expected[] = 'member/saved-profiles/{bookmark}';
         $expected[] = 'member/search-profiles/{profileId}/interest';
+        $expected[] = 'member/search-profiles/{profileId}/visit';
         $expected[] = 'member/interest-preview/{id}';
         $expected[] = 'member/interaction-notifications/{id}/read';
         $expected[] = 'member/search-profiles/{profileId}/photo-access';

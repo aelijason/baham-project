@@ -13,20 +13,23 @@ const pairs = {
 };
 
 const advanced = form.querySelector('[data-search-advanced]');
-const countBadge = advanced?.querySelector('[data-advanced-count]');
+const countBadges = form.querySelectorAll('[data-advanced-count]');
 const advancedOpenField = form.querySelector('[data-advanced-open-field]');
 advanced?.addEventListener('toggle', () => { if (advancedOpenField) advancedOpenField.value = advanced.open ? '1' : ''; });
 const updateAdvancedCount = () => {
-    if (!countBadge) return;
     let count = 0;
-    form.querySelectorAll('[data-profile-choice]').forEach(select => { count += select.selectedOptions.length; });
-    ['city', 'profile_id', 'review_status', 'children_status', 'accept_children', 'accept_overseas'].forEach(name => {
+    advanced?.querySelectorAll('[data-profile-choice]').forEach(select => {
+        const selected = select.selectedOptions.length;
+        if (selected && (!Object.hasOwn(pairs, select.dataset.syncBasic) || selected > 1)) count++;
+    });
+    ['city', 'profile_id', 'residence_country', 'review_status', 'children_status', 'accept_children', 'accept_overseas'].forEach(name => {
         if (form.elements.namedItem(name)?.value) count++;
     });
-    if (['age_min', 'age_max'].some(name => form.elements.namedItem(name)?.value)) count++;
     if (['height_min', 'height_max'].some(name => form.elements.namedItem(name)?.value)) count++;
-    countBadge.textContent = String(count);
-    countBadge.hidden = count === 0;
+    countBadges.forEach(badge => {
+        badge.textContent = String(count);
+        badge.hidden = count === 0;
+    });
 };
 
 Object.entries(pairs).forEach(([basicName, advancedName]) => {

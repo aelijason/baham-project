@@ -28,7 +28,9 @@ fi
 export APP_KEY="$(cat /var/lib/baham/key)"
 export APP_ENV=local APP_DEBUG=false APP_URL="http://127.0.0.1:${BAHAM_APP_PORT:-18000}"
 export DB_CONNECTION=sqlite DB_DATABASE=/var/lib/baham/baham.sqlite DB_URL=
-export MAIL_MAILER=smtp MAIL_HOST=mailpit MAIL_PORT=1025 MAIL_URL= MAIL_USERNAME= MAIL_PASSWORD= MAIL_SCHEME=smtp
+# Laravel treats a set MAIL_URL as a transport override, even when it is empty.
+unset MAIL_URL MAIL_USERNAME MAIL_PASSWORD
+export MAIL_MAILER=smtp MAIL_HOST=mailpit MAIL_PORT=1025 MAIL_SCHEME=smtp
 export FILESYSTEM_DISK=local SESSION_DRIVER=database CACHE_STORE=database QUEUE_CONNECTION=database
 export IDENTITY_ACCOUNTS_ENABLED=true IDENTITY_PREVIEW_ENABLED=false
 export IDENTITY_REAL_VERIFICATION_ENABLED=false IDENTITY_PRODUCTION_ADMIN_REVIEW_ENABLED=false IDENTITY_DATA_LIFECYCLE_READY=false

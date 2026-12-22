@@ -72,6 +72,8 @@ Fictional discovery fixtures have optional location, education, marital-status a
 
 `synthetic_discovery_likes` uniquely links a synthetic test account and example fixture. `synthetic_discovery_views` stores explicit example-open actions with the test account, fixture and timestamp. Both cascade on deletion of their test account or fixture and are separate from real likes, views and visitor entitlements. No real member interaction or visitor identity disclosure is enabled.
 
+The separate `member_profile_visits` migration adds a UUID receipt, profile owner ID, and visit timestamp. The receipt makes a repeated submission idempotent. The owner and timestamp index supports private totals, and deletion of the profile owner's account cascades. The table holds no visitor account IDs. The recording action requires explicit confirmation, current discovery access, a short-lived receipt, and the default-off local/testing feature gate. Deployment and the visit retention policy remain pending.
+
 # Synthetic request and match simulation (2026-12-03)
 
 `synthetic_match_requests` and `synthetic_matches` connect a synthetic test account to a fictional fixture, not two real members. Unique keys enforce one test request and one simulated match per typed pair, and match creation is transactional. The owner selected a 30-day synthetic expiry; expired pending records are treated as expired at read and persisted as expired on a later decision attempt. There is no background expiry sweep. These tables grant no messaging, payment, or private-information access.

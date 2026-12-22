@@ -3,6 +3,12 @@
 <nav class="dashboard-links" aria-label="{{ __('navigation.role_'.$role->value).' '.__('navigation.navigation') }}" data-dashboard-links>
     @if($role === \App\Modules\Identity\Enums\Role::Member)
         @php
+            $recommendationsActive = request()->routeIs('member.recommended-matches')
+                || (request()->routeIs('discovery.search.profile') && request()->query('from') === 'recommendations');
+            $interestsActive = request()->routeIs('discovery.interests', 'discovery.photo-requests')
+                || (request()->routeIs('discovery.search.profile') && request()->query('from') === 'interests');
+            $savedProfilesActive = request()->routeIs('discovery.saved-profiles')
+                || (request()->routeIs('discovery.search.profile') && request()->query('from') === 'saved-profiles');
             $groups = [
                 'workspace' => [
                     ['overview', 'member.home', 'sidebar-layout-dashboard', request()->routeIs('member.home')],
@@ -11,13 +17,13 @@
                     ['verification', 'member.identity-verification', 'sidebar-shield-check', request()->routeIs('member.identity-verification')],
                 ],
                 'find_match' => [
-                    ['search_profiles', 'discovery.search', 'sidebar-search', request()->routeIs('member.upcoming.search_profiles', 'discovery.search', 'discovery.search.profile', 'discovery.photos', 'discovery.saved-searches')],
-                    ['recommended_matches', 'member.upcoming.recommended_matches', 'sidebar-heart-handshake', request()->routeIs('member.upcoming.recommended_matches')],
-                    ['interest_requests', 'discovery.interests', 'sidebar-heart', request()->routeIs('member.upcoming.interest_requests', 'discovery.interests', 'discovery.photo-requests')],
-                    ['saved_profiles', 'member.upcoming.saved_profiles', 'sidebar-bookmark', request()->routeIs('member.upcoming.saved_profiles')],
-                    ['profile_visitors', 'member.upcoming.profile_visitors', 'sidebar-eye', request()->routeIs('member.upcoming.profile_visitors')],
+                    ['search_profiles', 'discovery.search', 'sidebar-search', ! $recommendationsActive && ! $interestsActive && ! $savedProfilesActive && request()->routeIs('member.upcoming.search_profiles', 'discovery.search', 'discovery.search.profile', 'discovery.photos', 'discovery.saved-searches')],
+                    ['recommended_matches', 'member.recommended-matches', 'sidebar-heart-handshake', $recommendationsActive],
+                    ['interest_requests', 'discovery.interests', 'sidebar-heart', $interestsActive],
+                    ['saved_profiles', 'discovery.saved-profiles', 'sidebar-bookmark', $savedProfilesActive],
+                    ['profile_visitors', 'discovery.profile-visitors', 'sidebar-eye', request()->routeIs('discovery.profile-visitors')],
                     ['who_likes_me', 'member.upcoming.who_likes_me', 'sidebar-heart', request()->routeIs('member.upcoming.who_likes_me')],
-                    ['unlocked_contacts', 'member.upcoming.unlocked_contacts', 'sidebar-lock-open', request()->routeIs('member.upcoming.unlocked_contacts')],
+                    ['unlocked_contacts', 'discovery.unlocked-contacts', 'sidebar-lock-open', request()->routeIs('discovery.unlocked-contacts')],
                 ],
                 'services' => [
                     ['my_membership', 'member.upcoming.my_membership', 'sidebar-crown', request()->routeIs('member.upcoming.my_membership')],

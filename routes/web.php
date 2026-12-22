@@ -5,6 +5,8 @@ use App\Modules\Assisted\SyntheticCommissionController;
 use App\Modules\Assisted\SyntheticProposalController;
 use App\Modules\Assisted\SyntheticServiceProgressController;
 use App\Modules\Assisted\SyntheticWithdrawalController;
+use App\Modules\Discovery\ProfileVisitorsController;
+use App\Modules\Discovery\RecommendedMatchesController;
 use App\Modules\Discovery\SyntheticConsentController;
 use App\Modules\Discovery\SyntheticConversationController;
 use App\Modules\Discovery\SyntheticDiscoveryController;
@@ -17,6 +19,7 @@ use App\Modules\Discovery\SyntheticMemberReportController;
 use App\Modules\Discovery\SyntheticPhotoAccessController;
 use App\Modules\Discovery\SyntheticProfileSearchController;
 use App\Modules\Discovery\SyntheticSafetyController;
+use App\Modules\Discovery\SyntheticSearchAccess;
 use App\Modules\Discovery\SyntheticSavedProfileController;
 use App\Modules\Discovery\SyntheticSavedSearchController;
 use App\Modules\Identity\Http\Controllers\AdminWorkspaceController;
@@ -41,6 +44,7 @@ use App\Modules\PublicSite\Http\Controllers\HomeController;
 use App\Modules\Verification\Http\IdentityVerificationController;
 use App\Modules\Verification\Http\ImagePrototypeController;
 use App\Modules\Verification\Http\SyntheticVerificationController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -91,13 +95,28 @@ Route::middleware(['identity.account', 'role:member', 'verified'])->group(functi
 });
 Route::middleware(['identity.account', 'role:member', 'verified'])->group(function (): void {
     Route::get('/member/search-profiles', SyntheticProfileSearchController::class)->middleware('throttle:profile-search')->name('discovery.search');
+    Route::get('/member/recommended-matches', RecommendedMatchesController::class)->middleware('throttle:60,1,recommended-matches:')->name('member.recommended-matches');
+    Route::get('/member/upcoming/recommended-matches', fn () => to_route('member.recommended-matches'))->name('member.upcoming.recommended_matches');
     Route::get('/member/search-profiles/{profileId}', [SyntheticProfileSearchController::class, 'show'])->where('profileId', 'BHM-[A-F0-9]{24}')->middleware('throttle:60,1,profile-search-detail:')->name('discovery.search.profile');
     Route::post('/member/search-profiles/{profileId}/block', [SyntheticMemberBlockController::class, 'store'])->where('profileId', 'BHM-[A-F0-9]{24}')->middleware('throttle:20,1')->name('discovery.search.block');
     Route::post('/member/search-profiles/{profileId}/report', [SyntheticMemberReportController::class, 'store'])->where('profileId', 'BHM-[A-F0-9]{24}')->middleware('throttle:10,1')->name('discovery.search.report');
     Route::post('/member/search-profiles/{profileId}/save', [SyntheticSavedProfileController::class, 'store'])->where('profileId', 'BHM-[A-F0-9]{24}')->middleware('throttle:20,1')->name('discovery.search.save');
     Route::delete('/member/search-profiles/{profileId}/save', [SyntheticSavedProfileController::class, 'destroy'])->where('profileId', 'BHM-[A-F0-9]{24}')->middleware('throttle:20,1')->name('discovery.search.unsave');
+    Route::get('/member/saved-profiles', [SyntheticSavedProfileController::class, 'index'])->name('discovery.saved-profiles');
+    Route::get('/member/upcoming/saved-profiles', fn () => to_route('discovery.saved-profiles'))->name('member.upcoming.saved_profiles');
+    Route::get('/member/profile-visitors', [ProfileVisitorsController::class, 'index'])->name('discovery.profile-visitors');
+    Route::get('/member/upcoming/profile-visitors', fn () => to_route('discovery.profile-visitors'))->name('member.upcoming.profile_visitors');
+    Route::get('/member/unlocked-contacts', function (Request $request, SyntheticSearchAccess $access) {
+        return response()->view('discovery.unlocked-contacts', ['interestsAvailable' => $access->viewerAllowed($request->user())])
+            ->header('Cache-Control', 'private, no-store');
+    })->name('discovery.unlocked-contacts');
+    Route::get('/member/upcoming/unlocked-contacts', fn () => to_route('discovery.unlocked-contacts'))->name('member.upcoming.unlocked_contacts');
+    Route::post('/member/search-profiles/{profileId}/visit', [ProfileVisitorsController::class, 'store'])->where('profileId', 'BHM-[A-F0-9]{24}')->middleware('throttle:20,1,profile-visit:')->name('discovery.profile-visitors.store');
+    Route::delete('/member/saved-profiles/{bookmark}', [SyntheticSavedProfileController::class, 'destroyBookmark'])->whereNumber('bookmark')->middleware('throttle:20,1')->name('discovery.saved-profiles.destroy');
     Route::post('/member/search-profiles/{profileId}/interest', [SyntheticInterestController::class, 'store'])->where('profileId', 'BHM-[A-F0-9]{24}')->middleware('throttle:20,1')->name('discovery.interests.store');
-    Route::get('/member/interest-preview', [SyntheticInterestController::class, 'index'])->name('discovery.interests');
+    Route::get('/member/interest-requests', [SyntheticInterestController::class, 'index'])->name('discovery.interests');
+    Route::get('/member/interest-preview', [SyntheticInterestController::class, 'index']);
+    Route::get('/member/upcoming/interest-requests', fn () => to_route('discovery.interests'))->name('member.upcoming.interest_requests');
     Route::get('/member/interaction-notifications', [SyntheticInteractionNotificationController::class, 'index'])->middleware('throttle:60,1')->name('discovery.interaction-notifications');
     Route::post('/member/interaction-notifications/{id}/read', [SyntheticInteractionNotificationController::class, 'read'])->whereNumber('id')->middleware('throttle:20,1')->name('discovery.interaction-notifications.read');
     Route::put('/member/interest-preview/{id}', [SyntheticInterestController::class, 'update'])->whereNumber('id')->middleware('throttle:20,1')->name('discovery.interests.update');

@@ -4,7 +4,9 @@
 @section('content')
 <x-member-shell :title="__('search_profiles.title')" :show-heading="false">
     <div class="profile-search-page profile-search-detail-page" data-pending-message="{{ __('search_profiles.pending_action') }}" data-dialog-close-label="{{ __('Cancel') }}">
-        <a class="profile-search-back-link" href="{{ $backSearch }}"><x-profile-icon name="arrow-left" />{{ __('search_profiles.back_search') }}</a>
+        @php($backLabel = __(match(true) { $fromRecommendations => 'recommended_matches.back', $fromInterests => 'interest_requests.back', $fromSavedProfiles => 'saved_profiles.back', default => 'search_profiles.back_search' }))
+        @php($actionOrigin = $fromRecommendations ? 'recommendations' : ($fromSavedProfiles ? 'saved-profiles' : null))
+        <a class="profile-search-back-link" href="{{ $backSearch }}"><x-profile-icon name="arrow-left" />{{ $backLabel }}</a>
         @if($errors->any())<div class="notice" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         @if($profile)
             <article class="profile-search-detail-overview">
@@ -31,11 +33,11 @@
                         @if($profile['interest_status'])
                             <p class="profile-search-card-status">{{ __('search_profiles.interest_status') }}: {{ __('search_profiles.interest_'.$profile['interest_status']) }} · <a href="{{ route('discovery.interests') }}">{{ __('search_profiles.interests') }}</a></p>
                         @elseif($profile['can_send_interest'])
-                            <details class="profile-search-detail-action profile-search-detail-interest" data-enhance-dialog><summary class="baham-button baham-button--gold baham-interactive"><x-registration-icon name="send" />{{ __('search_profiles.send_interest') }}</summary><p>{{ __('search_profiles.interest_explanation') }}</p><form method="post" action="{{ route('discovery.interests.store', $profile['id']) }}">@csrf<label><input type="checkbox" name="confirm" value="1" required> {{ __('search_profiles.interest_confirm') }}</label><x-button variant="gold" type="submit">{{ __('search_profiles.send_interest') }}</x-button></form></details>
+                            <x-search-interest-action :profile-id="$profile['id']" :origin="$actionOrigin" />
                         @else
                             <span class="profile-search-card-status">{{ __('search_profiles.interest_unavailable') }}</span>
                         @endif
-                        <form method="post" action="{{ route($profile['saved'] ? 'discovery.search.unsave' : 'discovery.search.save', $profile['id']) }}">@csrf @if($profile['saved'])@method('DELETE')@endif<x-button variant="secondary" type="submit"><x-registration-icon name="sidebar-bookmark" />{{ __('search_profiles.'.($profile['saved'] ? 'unsave_profile' : 'save_profile')) }}</x-button></form>
+                        <form method="post" action="{{ route($profile['saved'] ? 'discovery.search.unsave' : 'discovery.search.save', ['profileId' => $profile['id'], 'from' => $actionOrigin]) }}">@csrf @if($profile['saved'])@method('DELETE')@endif<x-button variant="secondary" type="submit"><x-registration-icon name="sidebar-bookmark" />{{ __('search_profiles.'.($profile['saved'] ? 'unsave_profile' : 'save_profile')) }}</x-button></form>
                         @if($profile['photo_status'] === 'approved' && $profile['photo_permitted'])
                             <x-button variant="secondary" :href="route('discovery.photos', $profile['id'])"><x-profile-icon name="images" />{{ __('search_profiles.view_photos') }}</x-button>
                         @elseif($profile['photo_status'])
@@ -47,6 +49,14 @@
             </article>
 
             <p class="profile-search-notice profile-search-detail-privacy"><x-profile-icon name="lock" />{{ __('search_profiles.detail_privacy') }}</p>
+            @if($visitReceipt)
+                <form method="post" action="{{ route('discovery.profile-visitors.store', ['profileId' => $profile['id'], 'from' => $fromInterests ? 'interests' : $actionOrigin]) }}" class="profile-visit-form" aria-describedby="profile-visit-help">
+                    @csrf
+                    <input type="hidden" name="visit_receipt" value="{{ $visitReceipt }}">
+                    <p id="profile-visit-help">{{ __('profile_visitors.share_help') }}</p>
+                    <x-button variant="secondary" size="sm" type="submit" name="confirm" value="1">{{ __('profile_visitors.count_visit') }}</x-button>
+                </form>
+            @endif
 
             <div class="profile-search-detail-grid">
                 <details open class="profile-search-filters profile-search-detail-section"><summary><span class="profile-search-detail-section-icon"><x-profile-icon name="user-round" /></span><h2>{{ __('search_profiles.personal_details') }}</h2><x-profile-icon name="chevron-down" /></summary><dl class="profile-search-details">
@@ -65,7 +75,7 @@
             </div>
             <dialog id="report-profile-dialog" class="profile-search-report-dialog" aria-labelledby="report-profile-title" data-report-dialog><h2 id="report-profile-title">{{ __('search_profiles.report_member') }}</h2><p>{{ __('search_profiles.report_confidential') }}</p><div data-report-content></div><button class="baham-button baham-button--secondary baham-interactive" type="button" data-report-close>{{ __('Cancel') }}</button></dialog>
         @else
-            <section class="profile-search-empty"><h1>{{ __('search_profiles.profile_unavailable') }}</h1><a href="{{ $backSearch }}">{{ __('search_profiles.back_search') }}</a></section>
+            <section class="profile-search-empty"><h1>{{ __('search_profiles.profile_unavailable') }}</h1><a href="{{ $backSearch }}">{{ $backLabel }}</a></section>
         @endif
     </div>
 </x-member-shell>
