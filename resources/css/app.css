@@ -3987,7 +3987,8 @@
 .admin-table tbody tr:hover {
   background: #f8faf4;
 }
-.admin-table a {
+/* Text links only: button links inside a table keep their own <x-button> colours. */
+.admin-table a:not(.baham-button) {
   color: #0b5137;
   text-underline-offset: 3px;
   font-weight: 600;
@@ -5668,11 +5669,7 @@ em {
 .home-plan p {
   font-size: .875rem;
 }
-.home-plan-status {
-  margin-top: auto;
-  font-weight: 600;
-}
-.home-plan a {
+.home-plan a:not(.baham-button) {
   color: #164938;
   font-size: .875rem;
   font-weight: 700;
@@ -5682,11 +5679,69 @@ em {
   border-color: #064435;
 }
 .home-plan-premium h3,
-.home-plan-premium a {
+.home-plan-premium a:not(.baham-button) {
   color: #fff;
 }
 .home-plan-premium p {
   color: #e4ede5;
+}
+/* Public plan cards show the approved MembershipCatalog prices (home page and /membership). */
+.home-plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem;
+  margin-bottom: .6rem;
+}
+.home-plan-price small,
+.plan-amount small {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  font-size: .85rem;
+  font-weight: 500;
+}
+.home-plan-lead {
+  margin-bottom: .35rem;
+  font-weight: 600;
+}
+.home-plan-features {
+  display: grid;
+  gap: .3rem;
+  margin: 0 0 1.2rem;
+  padding-inline-start: 1.1rem;
+  font-size: .875rem;
+  list-style: disc;
+}
+.home-plan > .baham-button,
+.home-plan > .plan-status,
+.plan > .baham-button {
+  align-self: flex-start;
+  margin-top: auto;
+}
+.home-plan-premium li,
+.home-plan-premium .home-plan-price small {
+  color: #e4ede5;
+}
+.home-plan-premium .plan-status {
+  background: #ffffff1f;
+  color: #fff;
+}
+.plan-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem;
+}
+.plan h2.plan-amount {
+  min-height: 0;
+  margin-bottom: .6rem;
+}
+.plan-duration {
+  white-space: nowrap;
+}
+.plan-featured {
+  border-color: var(--gold);
 }
 .home-personal {
   background: #063e30;
@@ -6168,7 +6223,7 @@ main p {
 }
 .home-steps-grid p,
 .home-insights-grid p:not(.eyebrow),
-.home-plan p:not(.home-plan-name):not(.home-plan-status),
+.home-plan p:not(.home-plan-name),
 .faq-list details p,
 .preview-note p {
   font-size: 1rem;
@@ -6247,7 +6302,7 @@ main h6 {
 :is(.form-field label, .check-field label, .field-help, .field-error) {
   font-size: .875rem;
 }
-:is(.eyebrow, .plan-status, .home-plan-status, .home-story-grid strong) {
+:is(.eyebrow, .plan-status, .home-story-grid strong) {
   font-size: .75rem;
 }
 :is(.lead, .footer-caption, .field-help, .home-availability) {
@@ -18745,4 +18800,174 @@ dialog.profile-photo-crop-dialog:modal {
   .membership-plan summary { position: relative; padding-inline-end: 1.5rem; }
   .membership-plan summary::after { content: '⌄'; position: absolute; inset-inline-end: 0; inset-block-start: .2rem; font-size: 1.3rem; }
   .membership-plan[open] summary::after { transform: rotate(180deg); }
+}
+
+/* Payments & Transactions (manual payment verification, 2026-12-26). Reuses member cards, settings tabs,
+   admin tables/filters and shared buttons; these selectors add only layout, status and responsive behaviour. */
+.member-payments { display: grid; gap: 1.25rem; }
+.payments-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: 1rem; }
+.payments-stat { display: flex; align-items: flex-start; gap: .85rem; }
+.payments-stat > .profile-icon { flex: none; width: 2.5rem; height: 2.5rem; padding: .5rem; border-radius: .75rem; background: var(--baham-sage); color: var(--baham-emerald); }
+.payments-stat h2 { margin: 0; font-size: .875rem; font-weight: 600; color: var(--type-secondary); }
+.payments-stat strong { display: block; margin-block: .2rem; font-size: 1.5rem; color: var(--type-heading); }
+.payments-stat p { margin: 0; font-size: .8rem; }
+.payments-quick h2 { margin-block: 0 .75rem; font-size: var(--type-h6); color: var(--type-heading); }
+.payments-quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.payments-quick-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .75rem; }
+.payments-quick-card > .profile-icon { width: 2.25rem; height: 2.25rem; color: var(--baham-gold); }
+.payments-quick-card h3 { margin: 0; font-size: 1rem; color: var(--type-heading); }
+.payments-quick-card p { margin: .15rem 0 0; }
+.payments-quick-card .baham-button { grid-column: 1 / -1; justify-self: start; }
+.payments-quick-card.is-unavailable { opacity: .7; }
+.payments-tabs .member-notification-badge { margin-inline-start: .35rem; }
+.payment-status { display: inline-flex; align-items: center; padding: .2rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; background: #f1f1ef; color: #44403c; }
+.payment-status--successful, .payment-status--approved { background: #dcefdc; color: #14532d; }
+.payment-status--pending_payment { background: #fdf0d2; color: #7a4d00; }
+.payment-status--under_review { background: #e3ecf8; color: #1e3a6b; }
+.payment-status--rejected { background: #fbe1e7; color: #8b0a32; }
+.payment-status--expired, .payment-status--cancelled { background: #ececea; color: #57534e; }
+.payments-empty { display: grid; justify-items: center; gap: .5rem; padding-block: 2rem; text-align: center; }
+.payments-empty > .profile-icon { width: 3rem; height: 3rem; color: var(--baham-gold); }
+.payments-empty h2 { margin: 0; color: var(--type-heading); }
+/* Positioned so visually hidden header text cannot escape the scroll area and widen the page. */
+.payments-table-wrap, .admin-table-wrap:has(> .payments-table) { position: relative; }
+.payments-table-wrap { overflow-x: auto; }
+.payments-table td { vertical-align: middle; }
+.payments-plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin: 0; padding: 0; border: 0; }
+.payments-plan { display: grid; align-content: start; gap: .75rem; }
+.payments-plan :is(h2, h3) { margin: 0; color: var(--type-heading); }
+/* Overview plan cards: same card as checkout, with a price line and the button kept at the bottom. */
+.payments-overview-plans { display: grid; gap: .75rem; }
+.payments-overview-plans > h2 { margin: 0; font-size: var(--type-h6); color: var(--type-heading); }
+.payments-overview-plans > p { margin: 0; }
+.payments-overview-plans .payments-plan { display: flex; flex-direction: column; align-items: flex-start; }
+.payments-overview-plans .payments-plan > .baham-button { margin-block-start: auto; }
+.payments-plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; margin: 0; }
+.payments-plan-price strong { color: var(--type-heading); font-size: 1.5rem; }
+.payments-plan:has(input:checked) { outline: 2px solid var(--baham-gold); outline-offset: -2px; }
+.payments-durations { display: grid; gap: .5rem; }
+.payments-duration, .payments-choice { display: flex; align-items: center; gap: .6rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .75rem; cursor: pointer; }
+.payments-duration strong { margin-inline-start: auto; color: var(--type-heading); }
+.payments-duration :is(span, strong) { white-space: nowrap; }
+.payments-code { white-space: nowrap; } /* account numbers such as 0300-1234567 must not break at the hyphen */
+.payments-duration:has(input:checked), .payments-choice:has(input:checked) { border-color: var(--baham-gold); background: var(--baham-cream); }
+.payments-duration input, .payments-choice input, .payments-terms input { accent-color: var(--baham-emerald); width: 1.1rem; height: 1.1rem; flex: none; }
+.payments-checkout { display: grid; gap: 1rem; justify-items: start; }
+.payments-checkout > .payments-plan-grid { justify-self: stretch; }
+.payments-terms { display: flex; align-items: flex-start; gap: .6rem; }
+.payments-order-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.25rem; align-items: start; }
+.payments-pay { display: grid; gap: 1.25rem; }
+.payments-dl { display: grid; gap: .1rem; margin: 0 0 1rem; }
+.payments-dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding-block: .55rem; border-block-end: 1px solid var(--line); }
+.payments-dl dt { color: var(--type-secondary); }
+.payments-dl dd { margin: 0; font-weight: 600; text-align: end; overflow-wrap: anywhere; }
+.payments-dl dd.payments-dd-text { flex-basis: 100%; font-weight: 400; text-align: start; white-space: pre-line; }
+.payments-total { padding: .75rem !important; border: 0 !important; border-radius: .75rem; background: var(--baham-cream); }
+.payments-total dd { font-size: 1.25rem; color: var(--type-heading); }
+.payments-account { padding-block: 1rem; border-block-end: 1px solid var(--line); }
+.payments-account:last-of-type { border-block-end: 0; }
+.payments-account h3 { margin: 0 0 .25rem; font-size: 1rem; color: var(--type-heading); }
+.payments-account > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.payments-account.is-inactive { opacity: .65; }
+.payments-account-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem; }
+.payments-account-actions details { flex: 0 1 auto; }
+.payments-account-actions details[open] { flex-basis: 100%; order: 1; }
+.payments-instructions { white-space: pre-line; }
+.payments-live:empty { display: none; }
+.payments-form { display: grid; gap: 1rem; }
+.payments-form fieldset { display: grid; gap: .5rem; margin: 0; padding: 0; border: 0; }
+.payments-form legend { margin-block-end: .5rem; font-weight: 600; }
+.payments-field { display: grid; gap: .35rem; }
+.payments-field label { font-weight: 600; }
+.payments-field :is(input, select, textarea) { width: 100%; min-height: 44px; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .6rem; background: #fff; font: inherit; }
+.payments-field :is(input, select, textarea):focus-visible, .payments-field input[type="date"]:focus-within { outline: 3px solid var(--baham-gold); outline-offset: 1px; }
+.payments-field p { margin: 0; font-size: .82rem; color: var(--type-secondary); }
+.payments-form > .baham-button { justify-self: start; }
+.payments-form > :is(fieldset, .payments-field) { min-width: 0; }
+.payments-form fieldset > .payments-subtle { margin: 0 0 .25rem; }
+.payments-choice-text { display: grid; gap: .15rem; min-width: 0; }
+.payments-choice-text small { font-size: .82rem; color: var(--type-secondary); }
+/* The proof picker reads as a button, not a text box; the native input keeps keyboard access and validation. */
+.payments-field input[type="file"] { width: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; color: var(--type-secondary); cursor: pointer; }
+.payments-field input[type="file"]::file-selector-button { margin-inline-end: .75rem; min-height: 44px; padding: .55rem 1.15rem; border: 1px solid var(--baham-emerald); border-radius: 999px; background: #fff; color: var(--baham-emerald); font: inherit; font-weight: 600; cursor: pointer; transition: background-color .15s ease; }
+.payments-field input[type="file"]:hover::file-selector-button { background: var(--baham-cream); }
+.payments-field input[type="file"]:focus-visible { outline-offset: 3px; border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) { .payments-field input[type="file"]::file-selector-button { transition: none; } }
+.payments-account-form { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block-start: 1rem; }
+.payments-account-form .payments-field--wide, .payments-account-form > .baham-button { grid-column: 1 / -1; justify-self: start; }
+.payments-timeline { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.payments-timeline li { padding: .75rem 1rem; border-inline-start: 3px solid var(--baham-gold); border-radius: .5rem; background: var(--baham-cream); }
+.payments-timeline p { margin: .3rem 0; }
+.payments-reason p { white-space: pre-line; }
+.payments-admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.payments-alerts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.payments-admin-filters { grid-template-columns: 2fr repeat(4, minmax(0, 1fr)) auto; align-items: end; }
+.payments-filter-actions { display: flex; align-items: center; gap: .75rem; }
+.payments-proof img { display: block; max-width: 100%; max-height: 70vh; margin-inline: auto; border: 1px solid var(--line); border-radius: .5rem; }
+.payments-decision { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+.payments-decision h2 { flex: 1 1 100%; margin: 0; }
+.payments-decision-step { flex: 1 1 20rem; }
+.payments-decision-step form { display: grid; gap: .75rem; margin-block-start: .75rem; padding: 1rem; border: 1px solid var(--line); border-radius: .75rem; }
+.payments-decision-step summary { list-style: none; }
+.payments-decision-step summary::-webkit-details-marker { display: none; }
+/* Phase 2: history filters, chips, receipts and the member timeline. */
+.payments-stat strong[dir="ltr"] { font-size: 1.3rem; }
+.payments-subtle { margin: 0; font-size: .82rem; color: var(--type-secondary); }
+.payments-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-block-end: .75rem; }
+.payments-toolbar h2 { margin: 0; font-size: var(--type-h6); color: var(--type-heading); }
+.payments-cell-stack { display: grid; gap: .1rem; }
+.payments-cell-stack > .payment-status { width: fit-content; } /* a status pill keeps its size when stacked over a note */
+.payments-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.payments-row-actions form { margin: 0; }
+.payments-filter-panel > summary { display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--type-heading); cursor: pointer; }
+.payments-filter-panel > summary .profile-icon { width: 1.2rem; height: 1.2rem; color: var(--baham-gold); }
+.payments-filter-panel > summary:focus-visible { outline: 3px solid var(--baham-gold); outline-offset: 3px; border-radius: .4rem; }
+.payments-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem 1rem; align-items: end; margin-block-start: 1rem; }
+.payments-filters .payments-field--search { grid-column: span 2; }
+.payments-filters .payments-filter-actions { grid-column: 1 / -1; flex-wrap: wrap; }
+.payments-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.payments-chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .3rem .75rem; border: 1px solid var(--baham-gold); border-radius: 999px; background: var(--baham-cream); color: var(--type-heading); font-size: .85rem; font-weight: 600; text-decoration: none; }
+.payments-chip:hover { background: var(--baham-sage); }
+.payments-chip:focus-visible { outline: 3px solid var(--baham-gold); outline-offset: 2px; }
+.payments-receipt-card h2 { overflow-wrap: anywhere; }
+.payments-receipt-card .baham-button .profile-icon { width: 1rem; height: 1rem; }
+.payments-toolbar .baham-button .profile-icon { width: 1rem; height: 1rem; }
+.payments-steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.payments-step { position: relative; display: grid; gap: .15rem; padding-block: .5rem .85rem; padding-inline-start: 1.6rem; border-inline-start: 2px solid var(--line); margin-inline-start: .45rem; }
+.payments-step:last-child { border-inline-start-color: transparent; }
+.payments-step::before { content: ''; position: absolute; inset-inline-start: -.5rem; inset-block-start: .6rem; width: .9rem; height: .9rem; border: 2px solid var(--baham-gold); border-radius: 50%; background: #fff; }
+.payments-step--payment_approved::before, .payments-step--receipt_issued::before { border-color: #16833d; background: #dcefdc; }
+.payments-step--payment_rejected::before { border-color: var(--baham-burgundy); background: #fbe1e7; }
+.payments-step--order_cancelled::before, .payments-step--order_expired::before { border-color: #78716c; background: #ececea; }
+.payments-step time { font-size: .82rem; color: var(--type-secondary); }
+/* Seven columns do not fit beside the sidebar below 1200px, so rows become labelled cards
+   (two per line on tablets) instead of hiding the Actions column behind a horizontal scroll. */
+@media (max-width: 1199px) {
+  .payments-table { min-width: 0; }
+  .payments-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .payments-table, .payments-table tr, .payments-table td { display: block; width: 100%; }
+  .payments-table tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; width: 100%; }
+  .payments-table tr { padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .75rem; }
+  .payments-table tr:has(.admin-empty) { grid-column: 1 / -1; }
+  .payments-table td { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border: 0; text-align: end; }
+  .payments-table td[data-label]::before { content: attr(data-label); flex: none; color: var(--type-secondary); font-weight: 600; text-align: start; }
+  .payments-table td .payments-cell-stack, .payments-table td .payments-row-actions { justify-items: end; justify-content: flex-end; }
+  .payments-table td:not([data-label]) { justify-content: flex-end; }
+  .admin-table-wrap:has(> .payments-table) { border: 0; overflow: visible; }
+}
+@media (max-width: 1023px) {
+  .payments-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .payments-order-layout { grid-template-columns: minmax(0, 1fr); }
+  .payments-admin-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .payments-admin-filters > div:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .payments-quick-grid, .payments-account-form { grid-template-columns: minmax(0, 1fr); }
+  .payments-table tbody { grid-template-columns: minmax(0, 1fr); }
+  .payments-admin-filters, .payments-filters { grid-template-columns: minmax(0, 1fr); }
+  .payments-toolbar { align-items: flex-start; }
+}
+@media (max-width: 420px) {
+  .payments-stats { grid-template-columns: minmax(0, 1fr); }
+  .payments-row-actions > * { flex: 1 1 100%; }
 }

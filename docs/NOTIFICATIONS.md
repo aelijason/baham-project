@@ -41,7 +41,7 @@ Each future producer should call `MemberNotifier` only after its authorized stat
 | Unlocked Contacts | Coming-soon route | Both participants as applicable only after verified payments and separate disclosure consent; contact details never enter the payload. |
 | My Membership | Coming-soon route | Purchaser on authoritative activation, change, expiry or renewal; live sales and expiry policy pending. |
 | Personal Matchmaking | Preview-only agent/case flows | Assigned client on approved case/proposal milestones, with no internal notes or agent financial data; real service rules pending. |
-| Payments & Transactions | Preview-only bank/payment flows | Payer on authoritative status transition or receipt; no notice from screenshots, browser redirects or simulated confirmations. |
+| Payments & Transactions | Connected 2026-12-26: `payment_submitted`, `payment_approved`, `payment_rejected` (membership category, essential) | Payer only, after the authoritative submission or administrator decision; administrators get separate `admin_notifications` rows and queued outbox emails. Proof images and rejection reasons are never placed in the inbox payload. |
 | Account Settings | Password change connected | Owner on other security changes only after corresponding real action and essential-delivery policy. |
 | Help & Support | Public contact page, no member ticket workflow | Ticket owner on a real response/status transition, after ticket model and access rules exist. |
 | Admin Dashboard | Local identity and photo review actions connected | Administrator decisions notify only affected member; other admin workflows have no member event integration. |

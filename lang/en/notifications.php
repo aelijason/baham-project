@@ -52,6 +52,7 @@ return [
     'view_verification' => 'View verification status',
     'view_profile' => 'View my profile',
     'security_settings' => 'View security settings',
+    'view_payment' => 'View payment',
     'unavailable' => 'This update is no longer available.',
     'load_failed' => 'Notifications could not be loaded.',
     'retry' => 'Try again',
@@ -89,5 +90,8 @@ return [
         'photo_review_rejected' => ['title' => 'Profile photo needs attention', 'body' => 'A profile photo was not approved. Review your profile.'],
         'photo_review_revoked' => ['title' => 'Profile photo approval changed', 'body' => 'A profile photo approval was withdrawn. Review your profile.'],
         'password_changed' => ['title' => 'Password changed', 'body' => 'Your account password was changed.'],
+        'payment_submitted' => ['title' => 'Payment proof received', 'body' => 'We received your payment proof and are checking it.'],
+        'payment_approved' => ['title' => 'Payment approved', 'body' => 'Your payment was verified and your service is active.'],
+        'payment_rejected' => ['title' => 'Payment not approved', 'body' => 'We could not verify your payment. View the reason and submit again.'],
     ],
 ];

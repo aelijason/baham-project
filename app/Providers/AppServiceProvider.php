@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Modules\Billing\ManualPayments;
 use App\Modules\Discovery\SyntheticConversationPolicy;
 use App\Modules\Discovery\SyntheticDiscoveryPolicy;
 use App\Modules\Discovery\SyntheticInteractionPolicy;
@@ -52,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-member-settings', [MemberSettingsPolicy::class, 'manage']);
         Gate::define('access-admin-workspace', [AdminWorkspacePolicy::class, 'access']);
         Gate::define('view-admin-member', [AdminWorkspacePolicy::class, 'viewMember']);
+        Gate::define('use-manual-payments', fn ($user) => ManualPayments::memberMayPay($user));
+        Gate::define('review-manual-payments', fn ($user) => ManualPayments::adminMayReview($user));
         Gate::define('submit-synthetic-verification', [SyntheticVerificationPolicy::class, 'submit']);
         Gate::define('review-synthetic-verification', [SyntheticVerificationPolicy::class, 'review']);
         Gate::define('submit-image-prototype', [ImagePrototypePolicy::class, 'submit']);

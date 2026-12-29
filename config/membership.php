@@ -1,7 +1,7 @@
 <?php
 
 return [
-    // Approved monthly prices only. Longer Premium prices are documented but no checkout is enabled.
+    // Approved prices in PKR. Checkout (manual payment verification) reads these on the server and snapshots them on each order.
     'plans' => [
         'free' => ['monthly_pkr' => 0, 'features' => ['profile', 'search', 'interests']],
         'basic' => ['monthly_pkr' => 1500, 'features' => ['profile', 'search', 'recommendations', 'interests', 'saved_profiles', 'visitor_count', 'visitor_identity']],

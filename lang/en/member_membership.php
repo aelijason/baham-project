@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'history_in_payments' => 'Your membership orders, payments and their review status are listed in Payments & Transactions.',
+    'paid_explanation' => 'Your paid membership is active until :date.',
+    'manual_payment_notice' => 'Paid plans are bought by direct payment to Baham. Your membership starts only after an administrator verifies the payment.',
+    'buy_or_renew' => 'Buy or renew membership',
     'title' => 'My Membership', 'intro' => 'View your current membership and explore planned digital plans.',
     'tabs' => ['overview' => 'Overview', 'plans' => 'Plan Options', 'benefits' => 'My Benefits', 'compare' => 'Compare Plans', 'history' => 'Membership History'],
     'current' => 'Your current membership', 'free' => 'Free', 'basic' => 'Basic', 'standard' => 'Standard', 'premium' => 'Premium', 'active' => 'Active',

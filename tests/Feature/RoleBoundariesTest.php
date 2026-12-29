@@ -146,6 +146,10 @@ class RoleBoundariesTest extends TestCase
         $expected[] = 'member/interaction-notifications/{id}/read';
         $expected[] = 'member/notifications/bulk';
         $expected[] = 'member/notifications/{id}';
+        // Manual payment verification: none of these accepts or changes a role.
+        array_push($expected, 'member/payments/orders', 'member/payments/orders/{reference}/proof', 'member/payments/orders/{reference}/cancel', 'member/payments/orders/{reference}/receipt/email',
+            'admin/payments/alerts/read', 'admin/payments/{submission}/approve', 'admin/payments/{submission}/reject',
+            'admin/payment-accounts', 'admin/payment-accounts/{account}', 'admin/payment-accounts/{account}/status');
         $expected[] = 'member/search-profiles/{profileId}/photo-access';
         $expected[] = 'member/photo-access-preview/{id}';
         $expected[] = 'admin/profile-photos/{id}';

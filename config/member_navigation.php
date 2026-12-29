@@ -10,5 +10,4 @@ return [
     'who_likes_me' => ['slug' => 'who-likes-me', 'icon' => 'heart'],
     'unlocked_contacts' => ['slug' => 'unlocked-contacts', 'icon' => 'lock'],
     'personal_matchmaking' => ['slug' => 'personal-matchmaking', 'icon' => 'users'],
-    'payments_transactions' => ['slug' => 'payments-transactions', 'icon' => 'wallet'],
 ];

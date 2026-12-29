@@ -11,7 +11,7 @@ class MemberMembershipTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_membership_catalog_is_member_only_and_cannot_start_a_payment(): void
+    public function test_membership_catalog_is_member_only_and_links_to_manual_payment(): void
     {
         $member = User::factory()->create();
         $agent = User::factory()->create(['role' => Role::Agent]);
@@ -22,7 +22,8 @@ class MemberMembershipTest extends TestCase
         $this->actingAs($member)->get(route('member.membership'))->assertOk()
             ->assertHeader('Cache-Control', 'no-store, private')
             ->assertSee('Free')
-            ->assertSee('No payment will be taken on this page.')
+            ->assertSee('Your membership starts only after an administrator verifies the payment.')
+            ->assertSee(route('member.payments.checkout'))
             ->assertDontSee('Pay now');
         $this->get('/member/upcoming/my-membership')->assertRedirect(route('member.membership'));
         $this->post(route('locale.update'), ['locale' => 'ur', 'return_route' => 'member.membership'])->assertRedirect(route('member.membership'));
@@ -36,6 +37,6 @@ class MemberMembershipTest extends TestCase
         $this->get(route('member.membership', ['tab' => 'plans']))->assertSee('PKR 1,500')->assertSee('PKR 3,000')->assertSee('PKR 4,000')
             ->assertSee('3 months: PKR 11,000')->assertDontSee('10%');
         $this->get(route('member.membership', ['tab' => 'compare']))->assertDontSee('>Planned<')->assertSee('membership-comparison-status')->assertSee('Not included');
-        $this->get(route('member.membership', ['tab' => 'history']))->assertSee('No paid membership history is available.');
+        $this->get(route('member.membership', ['tab' => 'history']))->assertSee('Payments &amp; Transactions', false);
     }
 }

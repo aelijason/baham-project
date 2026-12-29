@@ -5,6 +5,9 @@ use App\Modules\Assisted\SyntheticCommissionController;
 use App\Modules\Assisted\SyntheticProposalController;
 use App\Modules\Assisted\SyntheticServiceProgressController;
 use App\Modules\Assisted\SyntheticWithdrawalController;
+use App\Modules\Billing\Http\AdminPaymentAccountController;
+use App\Modules\Billing\Http\AdminPaymentReviewController;
+use App\Modules\Billing\Http\MemberPaymentController;
 use App\Modules\Discovery\SyntheticConsentController;
 use App\Modules\Discovery\SyntheticConversationController;
 use App\Modules\Discovery\SyntheticDiscoveryController;
@@ -70,6 +73,19 @@ Route::middleware(['identity.account', 'role:member', 'verified'])->group(functi
     Route::get('/member/notifications/{id}', [NotificationController::class, 'show'])->whereUuid('id')->middleware('throttle:60,1,notifications-show:')->name('member.notifications.show');
     Route::patch('/member/notifications/{id}', [NotificationController::class, 'update'])->whereUuid('id')->middleware('throttle:30,1,notifications-update:')->name('member.notifications.update');
     Route::post('/member/notifications/bulk', [NotificationController::class, 'bulk'])->middleware('throttle:10,1,notifications-bulk:')->name('member.notifications.bulk');
+    Route::get('/member/upcoming/payments-transactions', [MemberPaymentController::class, 'legacy'])->name('member.upcoming.payments_transactions');
+    Route::middleware('can:use-manual-payments')->group(function (): void {
+        Route::get('/member/payments', [MemberPaymentController::class, 'index'])->middleware('throttle:60,1,payments-index:')->name('member.payments');
+        Route::get('/member/payments/checkout', [MemberPaymentController::class, 'checkout'])->middleware('throttle:60,1,payments-checkout:')->name('member.payments.checkout');
+        Route::post('/member/payments/orders', [MemberPaymentController::class, 'store'])->middleware('throttle:10,1,payments-order:')->name('member.payments.store');
+        Route::get('/member/payments/orders/{reference}', [MemberPaymentController::class, 'show'])->where('reference', 'BHM-ORD-[0-9]{8}-[A-Z0-9]{6}')->middleware('throttle:60,1,payments-show:')->name('member.payments.order');
+        Route::post('/member/payments/orders/{reference}/proof', [MemberPaymentController::class, 'submit'])->where('reference', 'BHM-ORD-[0-9]{8}-[A-Z0-9]{6}')->middleware('throttle:6,1,payments-proof:')->name('member.payments.submit');
+        Route::post('/member/payments/orders/{reference}/cancel', [MemberPaymentController::class, 'cancel'])->where('reference', 'BHM-ORD-[0-9]{8}-[A-Z0-9]{6}')->middleware('throttle:10,1,payments-cancel:')->name('member.payments.cancel');
+        Route::get('/member/payments/export', [MemberPaymentController::class, 'export'])->middleware('throttle:10,1,payments-export:')->name('member.payments.export');
+        Route::get('/member/payments/orders/{reference}/receipt', [MemberPaymentController::class, 'receipt'])->where('reference', 'BHM-ORD-[0-9]{8}-[A-Z0-9]{6}')->middleware('throttle:20,1,payments-receipt:')->name('member.payments.receipt');
+        Route::post('/member/payments/orders/{reference}/receipt/email', [MemberPaymentController::class, 'emailReceipt'])->where('reference', 'BHM-ORD-[0-9]{8}-[A-Z0-9]{6}')->middleware('throttle:3,10,payments-receipt-email:')->name('member.payments.receipt.email');
+        Route::get('/member/payments/orders/{reference}/proofs/{submission}', [MemberPaymentController::class, 'proof'])->where('reference', 'BHM-ORD-[0-9]{8}-[A-Z0-9]{6}')->whereNumber('submission')->middleware('throttle:30,1,payments-proof-view:')->name('member.payments.proof');
+    });
     foreach (config('member_navigation') as $key => $module) {
         Route::view('/member/upcoming/'.$module['slug'], 'identity.member-coming-soon', ['moduleKey' => $key, 'moduleIcon' => $module['icon']])->name('member.upcoming.'.$key);
     }
@@ -166,6 +182,19 @@ Route::middleware(['identity.account', 'role:admin', 'verified', 'throttle:120,1
     Route::get('/admin/identity-verifications/{id}', [IdentityVerificationController::class, 'show'])->whereNumber('id')->name('identity-verification.show');
     Route::get('/admin/identity-verifications/{id}/images/{position}', [IdentityVerificationController::class, 'image'])->whereNumber('id')->middleware('throttle:30,1')->name('identity-verification.image');
     Route::post('/admin/identity-verifications/{id}', [IdentityVerificationController::class, 'review'])->whereNumber('id')->middleware('throttle:10,1')->name('identity-verification.review');
+});
+// Each throttle has its own prefix: unprefixed limits share one per-user counter, so page views would exhaust the decision limits.
+Route::middleware(['identity.account', 'role:admin', 'verified', 'can:review-manual-payments', 'throttle:120,1,admin-payments:'])->group(function (): void {
+    Route::get('/admin/payments', [AdminPaymentReviewController::class, 'index'])->name('admin.payments.index');
+    Route::post('/admin/payments/alerts/read', [AdminPaymentReviewController::class, 'readAlerts'])->middleware('throttle:20,1,admin-payments-alerts:')->name('admin.payments.alerts.read');
+    Route::get('/admin/payments/{submission}', [AdminPaymentReviewController::class, 'show'])->whereNumber('submission')->name('admin.payments.show');
+    Route::get('/admin/payments/{submission}/proof', [AdminPaymentReviewController::class, 'proof'])->whereNumber('submission')->middleware('throttle:60,1,admin-payments-proof:')->name('admin.payments.proof');
+    Route::post('/admin/payments/{submission}/approve', [AdminPaymentReviewController::class, 'approve'])->whereNumber('submission')->middleware('throttle:20,1,admin-payments-approve:')->name('admin.payments.approve');
+    Route::post('/admin/payments/{submission}/reject', [AdminPaymentReviewController::class, 'reject'])->whereNumber('submission')->middleware('throttle:20,1,admin-payments-reject:')->name('admin.payments.reject');
+    Route::get('/admin/payment-accounts', [AdminPaymentAccountController::class, 'index'])->name('admin.payment-accounts.index');
+    Route::post('/admin/payment-accounts', [AdminPaymentAccountController::class, 'store'])->middleware('throttle:20,1,admin-payment-accounts-store:')->name('admin.payment-accounts.store');
+    Route::put('/admin/payment-accounts/{account}', [AdminPaymentAccountController::class, 'update'])->whereNumber('account')->middleware('throttle:20,1,admin-payment-accounts-update:')->name('admin.payment-accounts.update');
+    Route::post('/admin/payment-accounts/{account}/status', [AdminPaymentAccountController::class, 'status'])->whereNumber('account')->middleware('throttle:20,1,admin-payment-accounts-status:')->name('admin.payment-accounts.status');
 });
 Route::middleware(['identity.account', 'role:admin', 'verified', 'can:access-admin-workspace', 'throttle:120,1'])->group(function (): void {
     Route::get('/admin/profile-photos', [AdminPhotoReviewController::class, 'index'])->name('admin.photos.index');

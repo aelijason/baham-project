@@ -2,12 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use App\Modules\Identity\Enums\Role;
 use DOMDocument;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PublicPagesTest extends TestCase
 {
+    use RefreshDatabase;
+
     public static function publicPages(): array
     {
         return [
@@ -87,11 +92,56 @@ class PublicPagesTest extends TestCase
 
     public function test_package_previews_do_not_publish_unapproved_prices_or_checkout_actions(): void
     {
-        foreach (['/membership', '/personal-matchmaking'] as $path) {
+        // Personal matchmaking prices are still unapproved. Membership prices were approved (config/membership.php)
+        // and are published at the owner's request; see the membership tests below.
+        $this->get('/personal-matchmaking')->assertOk()
+            ->assertSee('prices will be confirmed before launch')
+            ->assertDontSee('PKR')
+            ->assertDontSee('href="/checkout', false);
+    }
+
+    public function test_membership_and_home_publish_the_approved_plan_prices_from_the_catalog(): void
+    {
+        config(['membership.plans.basic.monthly_pkr' => 1234]);
+        foreach (['/membership', '/'] as $path) {
             $this->get($path)->assertOk()
-                ->assertSee('prices will be confirmed before launch')
-                ->assertDontSee('PKR')
+                ->assertSee('PKR 1,234')->assertSee('PKR 3,000')->assertSee('PKR 4,000')
+                ->assertSee(__('member_membership.features.anonymous_browsing'))
+                ->assertDontSee('Pricing to be confirmed')->assertDontSee('Details to be confirmed')
                 ->assertDontSee('href="/checkout', false);
+        }
+        $this->get('/membership')->assertSee('3 months')->assertSee('PKR 11,000')->assertSee('PKR 35,000');
+        $this->get('/')->assertSee('Everything in Standard, plus:');
+    }
+
+    public function test_plan_buttons_lead_guests_to_registration_and_members_to_checkout(): void
+    {
+        $this->get('/membership')->assertSee('Join to choose Premium')->assertSee('href="'.route('register').'"', false)
+            ->assertDontSee(route('member.payments.checkout', ['plan' => 'premium']));
+
+        $member = User::factory()->create(['role' => Role::Member, 'email_verified_at' => now()]);
+        foreach (['/membership', '/'] as $path) {
+            $this->actingAs($member)->get($path)->assertOk()
+                ->assertSee('href="'.e(route('member.payments.checkout', ['plan' => 'premium'])).'"', false)
+                ->assertSee('Choose Premium')->assertSee('Included with every account');
+        }
+
+        $admin = User::factory()->create(['role' => Role::Admin, 'email_verified_at' => now()]);
+        $this->actingAs($admin)->get('/membership')->assertOk()->assertDontSee('Choose Premium')->assertDontSee('Join to choose');
+    }
+
+    public function test_plan_prices_stay_visible_but_cannot_be_bought_while_payments_are_closed(): void
+    {
+        $this->app->instance('env', 'production');
+        config(['payments.manual_enabled' => false]);
+        try {
+            foreach (['/membership', '/'] as $path) {
+                $this->get($path)->assertOk()->assertSee('PKR 4,000')->assertSee('Not available for purchase yet')
+                    ->assertDontSee('Join to choose')->assertDontSee('/member/payments/checkout');
+            }
+            $this->get('/membership')->assertSee('Purchases are not open yet.');
+        } finally {
+            $this->app->instance('env', 'testing');
         }
     }
 

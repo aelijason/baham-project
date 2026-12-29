@@ -22,7 +22,7 @@
                 'services' => [
                     ['my_membership', 'member.membership', 'sidebar-crown', request()->routeIs('member.membership')],
                     ['personal_matchmaking', 'member.upcoming.personal_matchmaking', 'sidebar-users', request()->routeIs('member.upcoming.personal_matchmaking')],
-                    ['payments_transactions', 'member.upcoming.payments_transactions', 'sidebar-wallet', request()->routeIs('member.upcoming.payments_transactions')],
+                    ['payments_transactions', \App\Modules\Billing\ManualPayments::memberMayPay(auth()->user()) ? 'member.payments' : 'member.membership', 'sidebar-wallet', request()->routeIs('member.payments*')],
                 ],
                 'account' => [
                     ['notifications', 'member.notifications', 'sidebar-bell', request()->routeIs('member.notifications*')],
@@ -45,6 +45,11 @@
         <a href="{{ route($role->value.'.home') }}" aria-label="{{ __('navigation.overview') }}" @if(request()->routeIs($role->value.'.home')) aria-current="page" @endif><x-registration-icon name="shield" /><span>{{ __('navigation.overview') }}</span></a>
         @can('access-admin-workspace')
         <a href="{{ route('discovery.admin-reports') }}"><x-registration-icon name="shield" /><span>{{ __('search_profiles.report_queue') }}</span></a>
+        @can('review-manual-payments')
+        @php($pendingPayments = \Illuminate\Support\Facades\DB::table('payment_submissions')->where('status', 'under_review')->count())
+        <a href="{{ route('admin.payments.index') }}" aria-label="{{ __('admin_payments.nav_reviews') }}" @if(request()->routeIs('admin.payments.*')) aria-current="page" @endif><x-registration-icon name="sidebar-wallet" /><span>{{ __('admin_payments.nav_reviews') }}</span>@if($pendingPayments)<span class="member-notification-badge">{{ $pendingPayments > 99 ? '99+' : $pendingPayments }}</span>@endif</a>
+        <a href="{{ route('admin.payment-accounts.index') }}" aria-label="{{ __('admin_payments.nav_accounts') }}" @if(request()->routeIs('admin.payment-accounts.*')) aria-current="page" @endif><x-registration-icon name="lock" /><span>{{ __('admin_payments.nav_accounts') }}</span></a>
+        @endcan
         <a href="{{ route('identity-verification.queue') }}" aria-label="Identity review" @if(request()->routeIs('identity-verification.*')) aria-current="page" @endif><x-registration-icon name="shield" /><span>Identity review</span></a>
         @if(app()->environment(['local', 'testing']))<a href="{{ route('admin.photos.index') }}" @if(request()->routeIs('admin.photos.*')) aria-current="page" @endif><x-registration-icon name="person" /><span>Photo review</span></a>@endif
         @foreach(['admin.members' => ['family', 'admin.members'], 'admin.deletions' => ['mail', 'admin.deletions'], 'admin.audit' => ['lock', 'admin.audit']] as $routeName => [$icon, $label])

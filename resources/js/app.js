@@ -701,3 +701,32 @@ if (identityViewer && typeof identityViewer.showModal === 'function') {
     identityViewer.querySelector('[data-viewer-close]').addEventListener('click', () => identityViewer.close());
     identityViewer.addEventListener('close', () => { image.removeAttribute('src'); opener?.focus(); });
 }
+
+// Payments: confirmation for consequential form submissions and copy-to-clipboard for account details.
+document.querySelectorAll('form[data-confirm-submit]').forEach(form => form.addEventListener('submit', event => {
+    if (!window.confirm(form.dataset.confirmSubmit)) { event.preventDefault(); event.stopImmediatePropagation(); }
+}, true));
+document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
+    const source = document.querySelector(`[data-copy-source="${CSS.escape(button.dataset.copy)}"]`);
+    const status = button.closest('section')?.querySelector('[data-copy-status]');
+    const original = button.textContent;
+    try {
+        await navigator.clipboard.writeText(source?.textContent.trim() ?? '');
+        button.textContent = button.dataset.copiedLabel;
+        if (status) status.textContent = button.dataset.copiedLabel;
+    } catch {
+        if (status) status.textContent = button.dataset.copyFailed;
+    }
+    window.setTimeout(() => { button.textContent = original; }, 2000);
+}));
+// Payment proofs over the size limit are refused before upload: a large body would exceed PHP's
+// post_max_size and fail before Laravel can show a validation message. The server still validates.
+document.querySelectorAll('input[type="file"][data-max-bytes]').forEach(input => input.addEventListener('change', () => {
+    const tooLarge = [...(input.files ?? [])].some(file => file.size > Number(input.dataset.maxBytes));
+    input.setCustomValidity(tooLarge ? input.dataset.tooLarge : '');
+    if (tooLarge) input.reportValidity();
+}));
+// Payment history filters start collapsed below 1024px unless a filter is active; without JS they stay open.
+document.querySelectorAll('details[data-filter-panel]').forEach(panel => {
+    if (!panel.hasAttribute('data-has-filters') && window.matchMedia('(max-width: 1023px)').matches) panel.open = false;
+});

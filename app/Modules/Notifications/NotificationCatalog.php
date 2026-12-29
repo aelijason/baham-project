@@ -26,6 +26,9 @@ final class NotificationCatalog
         'photo_review_rejected' => ['account', 'normal', null, 'profile.edit', 'profile_photo'],
         'photo_review_revoked' => ['account', 'high', null, 'profile.edit', 'profile_photo'],
         'password_changed' => ['account', 'high', null, 'settings.edit', null],
+        'payment_submitted' => ['membership', 'normal', null, 'member.payments', 'payment_order'],
+        'payment_approved' => ['membership', 'normal', null, 'member.payments', 'payment_order'],
+        'payment_rejected' => ['membership', 'high', null, 'member.payments', 'payment_order'],
     ];
 
     public static function definition(string $event): ?array
@@ -69,6 +72,9 @@ final class NotificationCatalog
         if (str_starts_with($item->event, 'identity_')) {
             return DB::table('identity_verifications')->where('id', $item->source_id)->where('user_id', $recipient->id)->exists();
         }
+        if (str_starts_with($item->event, 'payment_')) {
+            return DB::table('payment_orders')->where('id', $item->source_id)->where('user_id', $recipient->id)->exists();
+        }
         if (str_starts_with($item->event, 'photo_review_')) {
             return DB::table('member_profile_photos')->where('id', $item->source_id)->where('user_id', $recipient->id)->exists();
         }
@@ -86,6 +92,12 @@ final class NotificationCatalog
             return null;
         }
 
+        if (str_starts_with($item->event, 'payment_')) {
+            $reference = DB::table('payment_orders')->where('id', $item->source_id)->value('reference');
+
+            return $reference ? route('member.payments.order', $reference) : route('member.payments');
+        }
+
         return $definition[3] === 'settings.edit'
             ? route('settings.edit', ['section' => 'security'])
             : route($definition[3]);
@@ -93,6 +105,9 @@ final class NotificationCatalog
 
     public function actionState(object $item): string
     {
+        if ($item->event === 'payment_rejected') {
+            return DB::table('payment_orders')->where('id', $item->source_id)->value('status') === 'rejected' ? 'action_required' : 'action_completed';
+        }
         if ($item->event === 'identity_resubmission') {
             return DB::table('identity_verifications')->where('id', $item->source_id)->value('status') === 'resubmission' ? 'action_required' : 'action_completed';
         }
@@ -116,6 +131,7 @@ final class NotificationCatalog
             'photo_requested' => 'review_photo_request',
             'photo_approved', 'photo_declined' => 'view_photo_requests',
             'password_changed' => 'security_settings',
+            'payment_submitted', 'payment_approved', 'payment_rejected' => 'view_payment',
             default => str_starts_with($event, 'identity_') ? 'view_verification' : 'view_profile',
         };
     }
